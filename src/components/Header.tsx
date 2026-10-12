@@ -1,11 +1,13 @@
 import { useState, useMemo } from 'react';
 import { useArticleStore } from '../store/useArticleStore';
 import { useFilteredArticles } from '../hooks/useFilteredArticles';
+import ExportModal from './ExportModal';
 
 export default function Header() {
   const { articles, marks, setArticles, sourceFileName } = useArticleStore();
   const { visibleArticles } = useFilteredArticles();
   const [toast, setToast] = useState<string | null>(null);
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
 
   const showToast = (message: string) => {
     setToast(message);
@@ -75,63 +77,82 @@ export default function Header() {
     };
   }, [articles, marks, visibleArticles]);
 
+  const markedCount = included + excluded + maybe;
+
   return (
-    <header className="h-[56px] px-4 flex items-center justify-between border-b border-[#E5E5E5] bg-[#FAFAFA] shrink-0 select-none">
-      <div className="flex items-center gap-4">
-        <h1 className="font-semibold text-[#171717] text-sm tracking-tight">
-          Article Screener
-        </h1>
-        {sourceFileName && (
-          <span
-            className="text-xs text-[#525252] font-mono truncate max-w-[180px] bg-white px-2 py-0.5 rounded border border-[#E5E5E5]"
-            title={sourceFileName}
-          >
-            {sourceFileName}
+    <>
+      <header className="h-[56px] px-4 flex items-center justify-between border-b border-[#E5E5E5] bg-[#FAFAFA] shrink-0 select-none">
+        <div className="flex items-center gap-4">
+          <h1 className="font-semibold text-[#171717] text-sm tracking-tight">
+            Article Screener
+          </h1>
+          {sourceFileName && (
+            <span
+              className="text-xs text-[#525252] font-mono truncate max-w-[180px] bg-white px-2 py-0.5 rounded border border-[#E5E5E5]"
+              title={sourceFileName}
+            >
+              {sourceFileName}
+            </span>
+          )}
+        </div>
+
+        {/* Contadores em tempo real (Fase 7) */}
+        <div className="flex items-center text-xs text-[#525252] gap-1.5 font-normal">
+          <span>Total: <strong className="font-semibold text-[#171717]">{total}</strong></span>
+          <span className="text-[#A3A3A3]">·</span>
+          <span className="inline-flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
+            Incluídos: <strong className="font-semibold text-[#171717]">{included}</strong>
           </span>
-        )}
-      </div>
+          <span className="text-[#A3A3A3]">·</span>
+          <span className="inline-flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#DC2626]" />
+            Excluídos: <strong className="font-semibold text-[#171717]">{excluded}</strong>
+          </span>
+          <span className="text-[#A3A3A3]">·</span>
+          <span className="inline-flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#CA8A04]" />
+            Talvez: <strong className="font-semibold text-[#171717]">{maybe}</strong>
+          </span>
+          <span className="text-[#A3A3A3]">·</span>
+          <span className="inline-flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#D4D4D4]" />
+            Não marcados: <strong className="font-semibold text-[#171717]">{unmarked}</strong>
+          </span>
+          <span className="text-[#A3A3A3]">·</span>
+          <span>Visíveis: <strong className="font-semibold text-[#171717]">{visible}</strong></span>
+        </div>
 
-      {/* Contadores em tempo real (Fase 7) */}
-      <div className="flex items-center text-xs text-[#525252] gap-1.5 font-normal">
-        <span>Total: <strong className="font-semibold text-[#171717]">{total}</strong></span>
-        <span className="text-[#A3A3A3]">·</span>
-        <span className="inline-flex items-center gap-1">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
-          Incluídos: <strong className="font-semibold text-[#171717]">{included}</strong>
-        </span>
-        <span className="text-[#A3A3A3]">·</span>
-        <span className="inline-flex items-center gap-1">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#DC2626]" />
-          Excluídos: <strong className="font-semibold text-[#171717]">{excluded}</strong>
-        </span>
-        <span className="text-[#A3A3A3]">·</span>
-        <span className="inline-flex items-center gap-1">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#CA8A04]" />
-          Talvez: <strong className="font-semibold text-[#171717]">{maybe}</strong>
-        </span>
-        <span className="text-[#A3A3A3]">·</span>
-        <span className="inline-flex items-center gap-1">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#D4D4D4]" />
-          Não marcados: <strong className="font-semibold text-[#171717]">{unmarked}</strong>
-        </span>
-        <span className="text-[#A3A3A3]">·</span>
-        <span>Visíveis: <strong className="font-semibold text-[#171717]">{visible}</strong></span>
-      </div>
+        <div className="flex items-center gap-3">
+          {toast && (
+            <div className="text-xs bg-[#171717] text-white px-3 py-1.5 rounded-[6px] shadow-sm">
+              {toast}
+            </div>
+          )}
 
-      <div className="flex items-center gap-3">
-        {toast && (
-          <div className="text-xs bg-[#171717] text-white px-3 py-1.5 rounded-[6px] shadow-sm">
-            {toast}
-          </div>
-        )}
+          <button
+            onClick={handleImport}
+            className="px-3.5 py-2 text-xs font-medium border border-[#E5E5E5] rounded-[6px] bg-white hover:bg-neutral-100 text-[#171717] transition-colors cursor-pointer"
+          >
+            Importar .ris
+          </button>
 
-        <button
-          onClick={handleImport}
-          className="px-3.5 py-2 text-xs font-medium border border-[#E5E5E5] rounded-[6px] bg-white hover:bg-neutral-100 text-[#171717] transition-colors cursor-pointer"
-        >
-          Importar .ris
-        </button>
-      </div>
-    </header>
+          <button
+            onClick={() => setIsExportModalOpen(true)}
+            disabled={markedCount === 0}
+            className="px-3.5 py-2 text-xs font-medium rounded-[6px] bg-[#171717] text-white hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            title={markedCount === 0 ? 'Nenhum artigo marcado ainda' : 'Exportar artigos marcados'}
+          >
+            Exportar
+          </button>
+        </div>
+      </header>
+
+      <ExportModal
+        isOpen={isExportModalOpen}
+        onClose={() => setIsExportModalOpen(false)}
+        onSuccess={showToast}
+      />
+    </>
   );
 }

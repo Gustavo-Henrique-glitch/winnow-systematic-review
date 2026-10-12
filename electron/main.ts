@@ -23,6 +23,13 @@ function createWindow() {
     mainWindow?.show();
   });
 
+  // Proteção contra fechamento de janela com marcações não exportadas (Fase 9)
+  mainWindow.on('close', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('app:before-close');
+    }
+  });
+
   if (process.env.VITE_DEV_SERVER_URL) {
     mainWindow.loadURL(process.env.VITE_DEV_SERVER_URL);
   } else {
@@ -68,12 +75,54 @@ ipcMain.handle('dialog:openRisFile', async () => {
   }
 });
 
+ipcMain.handle(
+  'dialog:saveFile',
+  async (
+    _event,
+    {
+      defaultName,
+      content,
+      filters,
+    }: {
+      defaultName: string;
+      content: string;
+      filters: { name: string; extensions: string[] }[];
+    },
+  ) => {
+    if (!mainWindow) return null;
+    const result = await dialog.showSaveDialog(mainWindow, {
+      title: 'Salvar arquivo exportado',
+      defaultPath: defaultName,
+      filters,
+    });
+
+    if (result.canceled || !result.filePath) {
+      return { canceled: true };
+    }
+
+    try {
+      await fs.promises.writeFile(result.filePath, content, 'utf-8');
+      return { canceled: false, filePath: result.filePath };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Falha ao salvar o arquivo';
+      return { canceled: false, error: message };
+    }
+  },
+);
+
 ipcMain.handle('shell:openExternal', async (_event, url: string) => {
   if (url.startsWith('http://') || url.startsWith('https://')) {
     await shell.openExternal(url);
     return true;
   }
   return false;
+});
+
+ipcMain.handle('app:forceClose', () => {
+  if (mainWindow) {
+    mainWindow.destroy();
+  }
+  app.quit();
 });
 
 app.on('window-all-closed', () => {
