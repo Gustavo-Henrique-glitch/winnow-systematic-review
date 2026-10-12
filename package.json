@@ -60,6 +60,16 @@
     },
     "portable": {
       "artifactName": "ArticleScreener-${version}-portable.exe"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": ["x64"]
+        }
+      ],
+      "category": "Office",
+      "artifactName": "ArticleScreener-${version}-x86_64.AppImage"
     }
   },
   "allowScripts": {
