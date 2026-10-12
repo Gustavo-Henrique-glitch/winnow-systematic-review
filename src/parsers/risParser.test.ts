@@ -407,7 +407,6 @@ describe('Encoding detection', () => {
 
   it('decodes UTF-16 LE with BOM', () => {
     const content = 'TY  - JOUR\nTI  - UTF16LE\nER  - \n';
-    const encoder = new TextEncoder();
     // Manually encode to UTF-16 LE
     const utf16Bytes: number[] = [0xff, 0xfe]; // BOM
     for (const char of content) {

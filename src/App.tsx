@@ -1,9 +1,17 @@
+import Header from './components/Header';
+import FilterSidebar from './components/FilterSidebar';
+import ArticleList from './components/ArticleList';
+import ArticleDetail from './components/ArticleDetail';
+
 export default function App() {
   return (
-    <div className="flex items-center justify-center h-screen bg-white">
-      <h1 className="text-2xl font-semibold text-neutral-900">
-        Article Screener
-      </h1>
+    <div className="h-screen w-screen flex flex-col overflow-hidden bg-white text-neutral-900 select-none">
+      <Header />
+      <div className="flex-1 flex min-h-0 overflow-hidden">
+        <FilterSidebar />
+        <ArticleList />
+        <ArticleDetail />
+      </div>
     </div>
   );
 }
