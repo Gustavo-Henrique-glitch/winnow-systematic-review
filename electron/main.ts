@@ -1,5 +1,7 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import path from 'node:path';
+import fs from 'node:fs';
+import { parseRisBuffer } from '../src/parsers/risParser';
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -27,6 +29,52 @@ function createWindow() {
     mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
   }
 }
+
+// IPC Handlers
+ipcMain.handle('dialog:openRisFile', async () => {
+  if (!mainWindow) return null;
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: 'Importar arquivo .ris',
+    filters: [
+      { name: 'Arquivos RIS (*.ris, *.txt)', extensions: ['ris', 'txt'] },
+      { name: 'Todos os arquivos', extensions: ['*'] },
+    ],
+    properties: ['openFile'],
+  });
+
+  if (result.canceled || result.filePaths.length === 0) {
+    return { canceled: true };
+  }
+
+  const filePath = result.filePaths[0];
+  const fileName = path.basename(filePath);
+
+  try {
+    const buffer = await fs.promises.readFile(filePath);
+    const arrayBuffer = buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
+    const articles = parseRisBuffer(arrayBuffer);
+    return {
+      canceled: false,
+      filePath,
+      fileName,
+      articles,
+    };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Falha ao ler o arquivo';
+    return {
+      canceled: false,
+      error: message,
+    };
+  }
+});
+
+ipcMain.handle('shell:openExternal', async (_event, url: string) => {
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    await shell.openExternal(url);
+    return true;
+  }
+  return false;
+});
 
 app.on('window-all-closed', () => {
   app.quit();

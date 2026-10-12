@@ -1,6 +1,7 @@
-import { contextBridge } from 'electron';
+import { contextBridge, ipcRenderer } from 'electron';
 
 contextBridge.exposeInMainWorld('electronAPI', {
-  // Will be populated with IPC methods in later phases
   platform: process.platform,
+  openRisFile: () => ipcRenderer.invoke('dialog:openRisFile'),
+  openExternal: (url: string) => ipcRenderer.invoke('shell:openExternal', url),
 });

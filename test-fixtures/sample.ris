@@ -1,0 +1,114 @@
+TY  - JOUR
+TI  - Digital phenotyping and machine learning approaches for early detection of relapse in schizophrenia: A systematic review
+AU  - Smith, John A.
+AU  - Jones, Maria B.
+AU  - Williams, Robert C.
+PY  - 2024/03/15
+AB  - Background: Digital phenotyping has emerged as a promising approach for continuous monitoring of psychiatric symptoms. This systematic review examines the current evidence on using smartphone-based digital phenotyping and machine learning algorithms for predicting relapse in schizophrenia. Methods: We searched PubMed, PsycINFO, and Web of Science databases. Results: Twenty-three studies met inclusion criteria. Machine learning models achieved an average AUC of 0.82 for relapse prediction. Conclusions: Digital phenotyping shows promising results for passive symptom monitoring.
+JO  - Schizophrenia Research
+DO  - 10.1016/j.schres.2024.03.001
+KW  - digital phenotyping; machine learning; schizophrenia; relapse prediction
+ER  - 
+
+TY  - JOUR
+TI  - Passive sensing of behavioral markers associated with depressive episodes using consumer wearables
+AU  - Garcia, Elena
+AU  - Rodriguez, Carlos
+PY  - 2023/11/10
+AB  - Objective: Wearable devices offer continuous physiological and behavioral tracking. This study investigated whether heart rate variability and sleep architecture metrics collected from smartwatches could predict depressive episodes in major depressive disorder. Methods: A cohort of 120 patients was followed for six months. Results: Significant reductions in nocturnal HRV preceded self-reported mood drops by 48-72 hours.
+JO  - Journal of Affective Disorders
+DO  - 10.1016/j.jad.2023.11.042
+KW  - depression; wearable devices; passive sensing; heart rate variability
+ER  - 
+
+TY  - JOUR
+TI  - Natural language processing of clinical notes for suicidal ideation risk stratification
+AU  - Patel, Anita
+AU  - Kumar, Rajesh
+AU  - Chen, Wei
+PY  - 2022/08/20
+AB  - Clinical text contains rich narrative information often missed by structured electronic health records. We trained transformer-based NLP models on 50,000 psychiatric admission notes to identify linguistic patterns correlated with acute suicide risk. The fine-tuned BioBERT model demonstrated high sensitivity (0.89) and specificity (0.84).
+JO  - npj Digital Medicine
+DO  - 10.1038/s41746-022-00654-3
+KW  - natural language processing; suicide prevention; electronic health records; BioBERT
+ER  - 
+
+TY  - JOUR
+TI  - Smartphone-based ecological momentary assessment in bipolar disorder: Feasibility and adherence
+AU  - Dupont, Marie
+AU  - Lefebvre, Thomas
+PY  - 2021/05/12
+AB  - Ecological momentary assessment (EMA) allows real-time collection of mood ratings. We assessed patient adherence over a 12-month period in 85 individuals diagnosed with bipolar I or II disorder. Overall adherence to prompt notifications was 78%, indicating high feasibility in long-term naturalistic studies.
+JO  - Bipolar Disorders
+DO  - 10.1111/bdi.13045
+KW  - bipolar disorder; ecological momentary assessment; mHealth; adherence
+ER  - 
+
+TY  - JOUR
+TI  - Ethical considerations in AI-driven psychiatric screening and algorithmic bias
+AU  - O'Connor, Siobhan
+AU  - Taylor, Mark
+PY  - 2024/01/25
+AB  - As artificial intelligence applications expand into clinical psychiatry, critical ethical questions arise regarding privacy, data ownership, algorithmic transparency, and bias. This perspective paper outlines core governance frameworks necessary to prevent discriminatory disparities when deploying predictive psychiatric algorithms.
+JO  - The Lancet Psychiatry
+DO  - 10.1016/S2215-0366(23)00412-1
+KW  - artificial intelligence; ethics; algorithmic bias; psychiatry
+ER  - 
+
+TY  - JOUR
+TI  - Acoustic speech features as objective biomarkers of psychomotor retardation in major depression
+AU  - Tanaka, Hiroshi
+AU  - Sato, Kenji
+AU  - Nakamura, Yoko
+PY  - 2020/09/18
+AB  - Psychomotor slowing is a hallmark feature of depression. We analyzed voice recordings of free speech and reading tasks from 64 depressed patients and 64 healthy controls. Fundamental frequency variability, pause duration, and formants were strongly associated with clinical severity scores (HAM-D).
+JO  - IEEE Transactions on Biomedical Engineering
+DO  - 10.1109/TBME.2020.3012456
+KW  - voice biomarkers; speech analysis; depression; acoustic features
+ER  - 
+
+TY  - JOUR
+TI  - Deep learning on EEG signals for rapid diagnosis of treatment-resistant schizophrenia
+AU  - Mueller, Klaus
+AU  - Becker, Hans
+PY  - 2023/04/05
+AB  - Treatment-resistant schizophrenia (TRS) requires early clozapine initiation. We applied convolutional neural networks (CNNs) to resting-state electroencephalography (EEG) recordings to differentiate TRS from non-TRS patients, achieving 86% diagnostic accuracy.
+JO  - European Neuropsychopharmacology
+DO  - 10.1016/j.euroneuro.2023.03.007
+KW  - EEG; deep learning; schizophrenia; treatment resistance; clozapine
+ER  - 
+
+TY  - JOUR
+TI  - Mobile apps for cognitive behavioral therapy in anxiety disorders: A meta-analysis of randomized controlled trials
+AU  - Lindqvist, Karin
+AU  - Berg, Johan
+AU  - Carlsson, Eva
+PY  - 2019/12/01
+AB  - Smartphone-delivered cognitive behavioral therapy (iCBT) has gained traction as a scalable intervention. This meta-analysis of 18 RCTs (N=2,410) evaluated therapeutic efficacy on standardized anxiety scales. Mobile interventions demonstrated moderate effect sizes (Hedges g = 0.45) compared to inactive controls.
+JO  - Journal of Medical Internet Research
+DO  - 10.2196/15842
+KW  - mobile health; anxiety; cognitive behavioral therapy; meta-analysis
+ER  - 
+
+TY  - JOUR
+TI  - Passive location tracking and GPS mobility patterns as predictors of social anxiety severity
+AU  - Kim, Min-Ji
+AU  - Lee, Sung-Hoon
+PY  - 2022/10/14
+AB  - GPS sensor data from personal smartphones reflects circadian rhythmicity and radius of gyration. In 95 college students with elevated social anxiety, lower spatial entropy and fewer unique location visits correlated significantly with social avoidance and symptom exacerbation.
+JO  - Computers in Human Behavior
+DO  - 10.1016/j.chb.2022.107482
+KW  - GPS tracking; mobility metrics; social anxiety; passive sensing
+ER  - 
+
+TY  - JOUR
+TI  - Cross-diagnostic validity of wearable-derived sleep metrics in severe psychiatric disorders
+AU  - Santos, Ana
+AU  - Silva, Pedro
+AU  - Almeida, Rui
+PY  - 2024/02/28
+AB  - Sleep disruptions cross conventional diagnostic boundaries in psychiatry. We compared actigraphy-derived sleep fragmentation and total sleep time across patients with schizophrenia, bipolar disorder, and major depression against healthy matched controls. Distinct cluster profiles emerged independent of DSM diagnostic categories.
+JO  - Sleep Medicine Reviews
+DO  - 10.1016/j.smrv.2024.101890
+KW  - actigraphy; sleep medicine; transdiagnostic; psychiatry; wearables
+ER  - 
