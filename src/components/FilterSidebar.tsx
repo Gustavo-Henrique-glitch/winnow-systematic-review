@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { RotateCcw } from 'lucide-react';
 import { useArticleStore, type Filters } from '../store/useArticleStore';
 import { useFilteredArticles } from '../hooks/useFilteredArticles';
 
@@ -26,11 +27,11 @@ export default function FilterSidebar() {
   };
 
   return (
-    <aside className="w-[280px] shrink-0 border-r border-[#E5E5E5] bg-[#FAFAFA] p-4 flex flex-col justify-between overflow-y-auto select-none">
-      <div className="space-y-6">
+    <aside className="w-[280px] shrink-0 border-r border-[#E5E5E5] bg-[#FAFAFA] p-5 flex flex-col justify-between overflow-y-auto select-none">
+      <div className="space-y-[24px]">
         {/* 6c. Busca Booleana */}
         <div>
-          <label className="block text-xs font-semibold text-[#171717] mb-1.5">
+          <label className="block text-[13px] font-semibold text-[#171717] mb-1.5">
             Busca Booleana
           </label>
           <input
@@ -38,16 +39,16 @@ export default function FilterSidebar() {
             value={filters.query}
             onChange={(e) => setFilter('query', e.target.value)}
             placeholder='Ex: "machine learning" AND relapse'
-            className="w-full py-2.5 px-3 text-xs bg-white border border-[#E5E5E5] rounded-[6px] text-[#171717] placeholder-[#A3A3A3] focus:outline-none focus:border-[#171717]"
+            className="w-full py-[10px] px-3 text-[13px] bg-white border border-[#E5E5E5] rounded-[6px] text-[#171717] placeholder-[#A3A3A3] focus:outline-none focus:border-[#171717]"
           />
           {booleanError && (
-            <p className="text-[11px] text-red-500 mt-1 leading-tight">
+            <p className="text-[12px] text-[#DC2626] mt-1 leading-tight">
               {booleanError}
             </p>
           )}
 
-          <div className="mt-2.5">
-            <label className="block text-[11px] font-medium text-[#525252] mb-1">
+          <div className="mt-3">
+            <label className="block text-[12px] font-medium text-[#525252] mb-1">
               Buscar em:
             </label>
             <select
@@ -55,7 +56,7 @@ export default function FilterSidebar() {
               onChange={(e) =>
                 setFilter('scope', e.target.value as Filters['scope'])
               }
-              className="w-full py-2 px-2.5 text-xs bg-white border border-[#E5E5E5] rounded-[6px] text-[#171717] focus:outline-none focus:border-[#171717]"
+              className="w-full py-2 px-2.5 text-[13px] bg-white border border-[#E5E5E5] rounded-[6px] text-[#171717] focus:outline-none focus:border-[#171717]"
             >
               <option value="all">Todos os campos</option>
               <option value="title">Título</option>
@@ -67,7 +68,7 @@ export default function FilterSidebar() {
 
         {/* 6a. Filtro por Ano */}
         <div>
-          <label className="block text-xs font-semibold text-[#171717] mb-1.5">
+          <label className="block text-[13px] font-semibold text-[#171717] mb-1.5">
             Ano de Publicação
           </label>
           <div className="flex items-center gap-2">
@@ -82,10 +83,10 @@ export default function FilterSidebar() {
                     e.target.value ? parseInt(e.target.value, 10) : null,
                   )
                 }
-                className="w-full py-2.5 px-3 text-xs bg-white border border-[#E5E5E5] rounded-[6px] text-[#171717] placeholder-[#A3A3A3] focus:outline-none focus:border-[#171717]"
+                className="w-full py-[10px] px-3 text-[13px] bg-white border border-[#E5E5E5] rounded-[6px] text-[#171717] placeholder-[#A3A3A3] focus:outline-none focus:border-[#171717]"
               />
             </div>
-            <span className="text-xs text-[#A3A3A3]">—</span>
+            <span className="text-[13px] text-[#A3A3A3]">—</span>
             <div className="flex-1">
               <input
                 type="number"
@@ -97,7 +98,7 @@ export default function FilterSidebar() {
                     e.target.value ? parseInt(e.target.value, 10) : null,
                   )
                 }
-                className="w-full py-2.5 px-3 text-xs bg-white border border-[#E5E5E5] rounded-[6px] text-[#171717] placeholder-[#A3A3A3] focus:outline-none focus:border-[#171717]"
+                className="w-full py-[10px] px-3 text-[13px] bg-white border border-[#E5E5E5] rounded-[6px] text-[#171717] placeholder-[#A3A3A3] focus:outline-none focus:border-[#171717]"
               />
             </div>
           </div>
@@ -105,10 +106,10 @@ export default function FilterSidebar() {
 
         {/* 6b. Filtro de Exclusão (tags negativas) */}
         <div>
-          <label className="block text-xs font-semibold text-[#171717] mb-1">
+          <label className="block text-[13px] font-semibold text-[#171717] mb-1">
             Termos de Exclusão
           </label>
-          <p className="text-[11px] text-[#525252] mb-1.5 leading-snug">
+          <p className="text-[12px] text-[#525252] mb-1.5 leading-snug">
             Exclui artigos com estas palavras (Enter adiciona)
           </p>
           <input
@@ -117,7 +118,7 @@ export default function FilterSidebar() {
             onChange={(e) => setExcludeInput(e.target.value)}
             onKeyDown={handleAddExcludeTerm}
             placeholder="Digite e pressione Enter..."
-            className="w-full py-2.5 px-3 text-xs bg-white border border-[#E5E5E5] rounded-[6px] text-[#171717] placeholder-[#A3A3A3] focus:outline-none focus:border-[#171717]"
+            className="w-full py-[10px] px-3 text-[13px] bg-white border border-[#E5E5E5] rounded-[6px] text-[#171717] placeholder-[#A3A3A3] focus:outline-none focus:border-[#171717]"
           />
 
           {filters.excludeTerms.length > 0 && (
@@ -125,13 +126,13 @@ export default function FilterSidebar() {
               {filters.excludeTerms.map((term) => (
                 <span
                   key={term}
-                  className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-[4px] bg-[#FFFFFF] border border-[#DC2626] text-[#DC2626]"
+                  className="inline-flex items-center gap-1.5 text-[12px] px-2.5 py-1 rounded-[4px] bg-white border border-[#DC2626] text-[#DC2626]"
                 >
                   <span>{term}</span>
                   <button
                     type="button"
                     onClick={() => handleRemoveExcludeTerm(term)}
-                    className="hover:font-bold focus:outline-none cursor-pointer"
+                    className="hover:opacity-75 focus:outline-none cursor-pointer text-[13px] leading-none"
                     title={`Remover "${term}"`}
                   >
                     ×
@@ -147,9 +148,10 @@ export default function FilterSidebar() {
       <div className="pt-4 border-t border-[#E5E5E5] mt-6">
         <button
           onClick={resetFilters}
-          className="w-full py-2 px-3 text-xs font-medium text-[#171717] bg-white border border-[#E5E5E5] hover:bg-neutral-100 rounded-[6px] transition-colors cursor-pointer"
+          className="w-full py-[10px] px-[16px] text-[13px] font-medium text-[#171717] bg-transparent border border-[#E5E5E5] hover:bg-[#F5F5F5] rounded-[6px] transition-colors duration-150 flex items-center justify-center gap-2 cursor-pointer"
         >
-          Limpar filtros
+          <RotateCcw className="w-4 h-4 text-inherit" />
+          <span>Limpar filtros</span>
         </button>
       </div>
     </aside>

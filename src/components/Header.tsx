@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { Upload, Download } from 'lucide-react';
 import { useArticleStore } from '../store/useArticleStore';
 import { useFilteredArticles } from '../hooks/useFilteredArticles';
 import ExportModal from './ExportModal';
@@ -107,12 +108,12 @@ export default function Header() {
     <>
       <header className="h-[56px] px-4 flex items-center justify-between border-b border-[#E5E5E5] bg-[#FAFAFA] shrink-0 select-none">
         <div className="flex items-center gap-4">
-          <h1 className="font-semibold text-[#171717] text-sm tracking-tight">
+          <h1 className="font-semibold text-[#171717] text-[14px] tracking-tight">
             Article Screener
           </h1>
           {sourceFileName && (
             <span
-              className="text-xs text-[#525252] font-mono truncate max-w-[180px] bg-white px-2 py-0.5 rounded border border-[#E5E5E5]"
+              className="text-[12px] text-[#525252] font-mono truncate max-w-[180px] bg-white px-2 py-0.5 rounded-[4px] border border-[#E5E5E5]"
               title={sourceFileName}
             >
               {sourceFileName}
@@ -121,53 +122,55 @@ export default function Header() {
         </div>
 
         {/* Contadores em tempo real (Fase 7) */}
-        <div className="flex items-center text-xs text-[#525252] gap-1.5 font-normal">
-          <span>Total: <strong className="font-semibold text-[#171717]">{total}</strong></span>
+        <div className="flex items-center text-[12px] text-[#525252] gap-1.5 font-normal">
+          <span>Total: <strong className="font-medium text-[#171717]">{total}</strong></span>
           <span className="text-[#A3A3A3]">·</span>
-          <span className="inline-flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
-            Incluídos: <strong className="font-semibold text-[#171717]">{included}</strong>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-[#16A34A]" />
+            Incluídos: <strong className="font-medium text-[#171717]">{included}</strong>
           </span>
           <span className="text-[#A3A3A3]">·</span>
-          <span className="inline-flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#DC2626]" />
-            Excluídos: <strong className="font-semibold text-[#171717]">{excluded}</strong>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-[#DC2626]" />
+            Excluídos: <strong className="font-medium text-[#171717]">{excluded}</strong>
           </span>
           <span className="text-[#A3A3A3]">·</span>
-          <span className="inline-flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#CA8A04]" />
-            Talvez: <strong className="font-semibold text-[#171717]">{maybe}</strong>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-[#CA8A04]" />
+            Talvez: <strong className="font-medium text-[#171717]">{maybe}</strong>
           </span>
           <span className="text-[#A3A3A3]">·</span>
-          <span className="inline-flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#D4D4D4]" />
-            Não marcados: <strong className="font-semibold text-[#171717]">{unmarked}</strong>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-[#D4D4D4]" />
+            Não marcados: <strong className="font-medium text-[#171717]">{unmarked}</strong>
           </span>
           <span className="text-[#A3A3A3]">·</span>
-          <span>Visíveis: <strong className="font-semibold text-[#171717]">{visible}</strong></span>
+          <span>Visíveis: <strong className="font-medium text-[#171717]">{visible}</strong></span>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           {toast && (
-            <div className="text-xs bg-[#171717] text-white px-3 py-1.5 rounded-[6px] shadow-sm">
+            <div className="text-[12px] bg-[#171717] text-white px-3 py-1.5 rounded-[6px] shadow-sm">
               {toast}
             </div>
           )}
 
           <button
             onClick={handleImportClick}
-            className="px-3.5 py-2 text-xs font-medium border border-[#E5E5E5] rounded-[6px] bg-white hover:bg-neutral-100 text-[#171717] transition-colors cursor-pointer"
+            className="h-[36px] px-3.5 text-[13px] font-medium border border-[#E5E5E5] rounded-[6px] bg-transparent hover:bg-[#F5F5F5] text-[#171717] transition-colors duration-150 flex items-center gap-2 cursor-pointer"
           >
-            Importar .ris
+            <Upload className="w-4 h-4 text-inherit" />
+            <span>Importar .ris</span>
           </button>
 
           <button
             onClick={() => setIsExportModalOpen(true)}
             disabled={markedCount === 0}
-            className="px-3.5 py-2 text-xs font-medium rounded-[6px] bg-[#171717] text-white hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="h-[36px] px-3.5 text-[13px] font-medium rounded-[6px] bg-[#171717] text-white hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150 flex items-center gap-2 cursor-pointer"
             title={markedCount === 0 ? 'Nenhum artigo marcado ainda' : 'Exportar artigos marcados'}
           >
-            Exportar
+            <Download className="w-4 h-4 text-inherit" />
+            <span>Exportar</span>
           </button>
         </div>
       </header>

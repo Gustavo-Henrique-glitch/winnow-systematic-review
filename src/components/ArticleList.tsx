@@ -21,7 +21,6 @@ export default function ArticleList() {
   const { visibleArticles } = useFilteredArticles();
   const parentRef = useRef<HTMLDivElement>(null);
 
-  // Se o item selecionado não estiver na lista visível, seleciona o primeiro visível
   useEffect(() => {
     if (visibleArticles.length > 0) {
       const isSelectedVisible = visibleArticles.some((a) => a.id === selectedId);
@@ -40,9 +39,9 @@ export default function ArticleList() {
 
   if (visibleArticles.length === 0) {
     return (
-      <section className="w-[400px] shrink-0 border-r border-[#E5E5E5] bg-white p-6 flex flex-col items-center justify-center text-center text-[#A3A3A3]">
-        <p className="text-sm font-medium">Nenhum artigo encontrado.</p>
-        <p className="text-xs mt-1 text-[#A3A3A3]">
+      <section className="w-[400px] shrink-0 border-r border-[#E5E5E5] bg-white p-8 flex flex-col items-center justify-center text-center text-[#A3A3A3]">
+        <p className="text-[14px] font-medium text-[#525252]">Nenhum artigo encontrado</p>
+        <p className="text-[12px] mt-1 text-[#A3A3A3]">
           Ajuste os filtros ou importe novos artigos.
         </p>
       </section>
@@ -77,22 +76,23 @@ export default function ArticleList() {
                 width: '100%',
                 transform: `translateY(${virtualRow.start}px)`,
               }}
-              className={`p-3 cursor-pointer border-b border-[#E5E5E5] transition-colors duration-150 ${
+              className={`p-3.5 cursor-pointer border-b border-[#E5E5E5] transition-colors duration-150 ${
                 isSelected
                   ? 'bg-[#EEEEEE] border-l-2 border-l-[#171717]'
                   : 'hover:bg-[#F5F5F5] border-l-2 border-l-transparent'
               }`}
             >
               <div className="flex items-start gap-2.5">
+                {/* Status Dot: 8px, únicas cores do app */}
                 <span
                   className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${getStatusDotColor(status)}`}
-                  title={status || 'Não marcado'}
+                  title={status ? `Marcado: ${status}` : 'Não marcado'}
                 />
                 <div className="flex-1 min-w-0">
-                  <h4 className="text-sm font-medium text-[#171717] line-clamp-2 leading-snug">
+                  <h4 className="text-[14px] font-medium text-[#171717] line-clamp-2 leading-snug">
                     {article.title || '(Sem título)'}
                   </h4>
-                  <div className="flex items-center gap-2 mt-1 text-[13px] text-[#525252]">
+                  <div className="flex items-center gap-2 mt-1.5 text-[13px] text-[#525252]">
                     <span>{article.year ?? 'S/D'}</span>
                     {article.journal && (
                       <>

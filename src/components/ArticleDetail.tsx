@@ -30,11 +30,11 @@ export default function ArticleDetail() {
 
   if (!article) {
     return (
-      <main className="flex-1 min-w-0 bg-white p-8 flex flex-col items-center justify-center text-center text-[#A3A3A3] overflow-y-auto">
-        <p className="text-base font-medium text-[#525252]">
+      <main className="flex-1 min-w-0 bg-white p-[32px] flex flex-col items-center justify-center text-center text-[#A3A3A3] overflow-y-auto">
+        <p className="text-[14px] font-medium text-[#525252]">
           Nenhum artigo selecionado
         </p>
-        <p className="text-xs mt-1 text-[#A3A3A3]">
+        <p className="text-[12px] mt-1 text-[#A3A3A3]">
           Selecione um artigo na lista para visualizar todos os detalhes.
         </p>
       </main>
@@ -42,69 +42,75 @@ export default function ArticleDetail() {
   }
 
   return (
-    <main className="flex-1 min-w-0 bg-white p-8 overflow-y-auto flex flex-col gap-6 select-text">
-      {/* Action Bar / Marking Buttons */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E5E5E5] select-none">
-        <div className="flex items-center gap-2">
+    <main className="flex-1 min-w-0 bg-white p-[32px] overflow-y-auto flex flex-col gap-6 select-text">
+      {/* Barra de Ações com Botões Padronizados */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-[#E5E5E5] select-none">
+        <div className="flex items-center gap-2.5">
+          {/* Incluir: #16A34A */}
           <button
             onClick={() => handleMark('include')}
-            className={`px-4 py-2.5 text-xs font-semibold rounded-[6px] border transition-colors flex items-center gap-2 cursor-pointer ${
+            className={`py-[10px] px-[16px] text-[13px] font-medium rounded-[6px] border transition-colors duration-150 flex items-center gap-2 cursor-pointer ${
               currentStatus === 'include'
-                ? 'bg-green-50 border-[#16A34A] text-[#16A34A]'
-                : 'border-[#E5E5E5] text-[#171717] hover:border-[#16A34A] hover:text-[#16A34A]'
+                ? 'border-[#16A34A] text-[#16A34A] bg-[#FAFAFA]'
+                : 'border-[#E5E5E5] text-[#171717] bg-transparent hover:bg-[#F5F5F5]'
             }`}
-            title="Atalho: I"
+            title="Atalho de teclado: I"
           >
             <span className="w-2 h-2 rounded-full bg-[#16A34A]" />
-            Incluir <span className="text-[10px] text-neutral-400 font-normal">[I]</span>
+            <span>Incluir</span>
+            <span className="text-[11px] text-[#A3A3A3] font-normal">I</span>
           </button>
 
+          {/* Excluir: #DC2626 */}
           <button
             onClick={() => handleMark('exclude')}
-            className={`px-4 py-2.5 text-xs font-semibold rounded-[6px] border transition-colors flex items-center gap-2 cursor-pointer ${
+            className={`py-[10px] px-[16px] text-[13px] font-medium rounded-[6px] border transition-colors duration-150 flex items-center gap-2 cursor-pointer ${
               currentStatus === 'exclude'
-                ? 'bg-red-50 border-[#DC2626] text-[#DC2626]'
-                : 'border-[#E5E5E5] text-[#171717] hover:border-[#DC2626] hover:text-[#DC2626]'
+                ? 'border-[#DC2626] text-[#DC2626] bg-[#FAFAFA]'
+                : 'border-[#E5E5E5] text-[#171717] bg-transparent hover:bg-[#F5F5F5]'
             }`}
-            title="Atalho: E"
+            title="Atalho de teclado: E"
           >
             <span className="w-2 h-2 rounded-full bg-[#DC2626]" />
-            Excluir <span className="text-[10px] text-neutral-400 font-normal">[E]</span>
+            <span>Excluir</span>
+            <span className="text-[11px] text-[#A3A3A3] font-normal">E</span>
           </button>
 
+          {/* Talvez: #CA8A04 */}
           <button
             onClick={() => handleMark('maybe')}
-            className={`px-4 py-2.5 text-xs font-semibold rounded-[6px] border transition-colors flex items-center gap-2 cursor-pointer ${
+            className={`py-[10px] px-[16px] text-[13px] font-medium rounded-[6px] border transition-colors duration-150 flex items-center gap-2 cursor-pointer ${
               currentStatus === 'maybe'
-                ? 'bg-amber-50 border-[#CA8A04] text-[#CA8A04]'
-                : 'border-[#E5E5E5] text-[#171717] hover:border-[#CA8A04] hover:text-[#CA8A04]'
+                ? 'border-[#CA8A04] text-[#CA8A04] bg-[#FAFAFA]'
+                : 'border-[#E5E5E5] text-[#171717] bg-transparent hover:bg-[#F5F5F5]'
             }`}
-            title="Atalho: T"
+            title="Atalho de teclado: T"
           >
             <span className="w-2 h-2 rounded-full bg-[#CA8A04]" />
-            Talvez <span className="text-[10px] text-neutral-400 font-normal">[T]</span>
+            <span>Talvez</span>
+            <span className="text-[11px] text-[#A3A3A3] font-normal">T</span>
           </button>
         </div>
 
         {currentStatus !== null && (
           <button
             onClick={handleUnmark}
-            className="px-3 py-2 text-xs font-medium text-[#525252] hover:text-[#171717] border border-transparent hover:border-[#E5E5E5] rounded-[6px] transition-colors cursor-pointer"
+            className="py-[8px] px-[12px] text-[12px] font-medium text-[#525252] hover:text-[#171717] border border-[#E5E5E5] hover:bg-[#F5F5F5] rounded-[6px] transition-colors duration-150 cursor-pointer"
           >
             Desmarcar
           </button>
         )}
       </div>
 
-      {/* Title */}
+      {/* Título: 20px, font-weight 600 */}
       <div>
-        <h2 className="text-xl font-semibold text-[#171717] leading-snug">
+        <h2 className="text-[20px] font-semibold text-[#171717] leading-snug">
           {article.title || '(Sem título)'}
         </h2>
       </div>
 
-      {/* Metadata */}
-      <div className="flex flex-col gap-2 text-[13px] text-[#525252] border-y border-[#E5E5E5] py-3">
+      {/* Metadados: 13px, color texto secundário #525252 */}
+      <div className="flex flex-col gap-2 text-[13px] text-[#525252] border-y border-[#E5E5E5] py-4">
         {article.authors.length > 0 && (
           <div>
             <span className="font-medium text-[#171717]">Autores: </span>
@@ -112,7 +118,7 @@ export default function ArticleDetail() {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
           {article.year !== null && (
             <div>
               <span className="font-medium text-[#171717]">Ano: </span>
@@ -132,7 +138,7 @@ export default function ArticleDetail() {
               <span className="font-medium text-[#171717]">DOI: </span>
               <button
                 onClick={(e) => handleOpenDoi(e, article.doi)}
-                className="text-[#171717] underline underline-offset-2 hover:text-black cursor-pointer"
+                className="text-[#171717] underline underline-offset-2 hover:opacity-75 cursor-pointer"
                 title="Abrir no navegador padrão"
               >
                 {article.doi}
@@ -144,14 +150,14 @@ export default function ArticleDetail() {
 
       {/* Keywords */}
       {article.keywords.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 items-center">
-          <span className="text-xs font-medium text-[#525252] mr-1">
+        <div className="flex flex-wrap gap-2 items-center">
+          <span className="text-[13px] font-medium text-[#525252] mr-1">
             Palavras-chave:
           </span>
           {article.keywords.map((kw, i) => (
             <span
               key={`${kw}-${i}`}
-              className="text-xs px-2.5 py-1 rounded-[6px] bg-[#FAFAFA] text-[#171717] border border-[#E5E5E5]"
+              className="text-[12px] px-2.5 py-1 rounded-[6px] bg-[#FAFAFA] text-[#171717] border border-[#E5E5E5]"
             >
               {kw}
             </span>
@@ -159,15 +165,15 @@ export default function ArticleDetail() {
         </div>
       )}
 
-      {/* Abstract */}
-      <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-semibold text-[#171717]">Resumo</h3>
+      {/* Resumo: 14px, line-height 1.6 */}
+      <div className="flex flex-col gap-2.5">
+        <h3 className="text-[14px] font-semibold text-[#171717]">Resumo</h3>
         {article.abstract ? (
-          <p className="text-sm leading-[1.6] text-[#171717] whitespace-pre-line text-justify">
+          <p className="text-[14px] leading-[1.6] text-[#171717] whitespace-pre-line text-justify">
             {article.abstract}
           </p>
         ) : (
-          <p className="text-sm italic text-[#A3A3A3]">
+          <p className="text-[14px] italic text-[#A3A3A3]">
             Nenhum abstract disponível para este artigo.
           </p>
         )}
