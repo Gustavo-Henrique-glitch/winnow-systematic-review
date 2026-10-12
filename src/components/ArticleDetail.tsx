@@ -1,7 +1,10 @@
 import { useArticleStore } from '../store/useArticleStore';
+import { useFilteredArticles } from '../hooks/useFilteredArticles';
 
 export default function ArticleDetail() {
   const { articles, selectedId, marks, markArticle } = useArticleStore();
+  const { visibleArticles } = useFilteredArticles();
+
   const article = articles.find((a) => a.id === selectedId);
   const currentStatus = article ? marks[article.id] || null : null;
 
@@ -17,21 +20,21 @@ export default function ArticleDetail() {
 
   const handleMark = (status: 'include' | 'exclude' | 'maybe') => {
     if (!article) return;
-    markArticle(article.id, status, articles);
+    markArticle(article.id, status, visibleArticles);
   };
 
   const handleUnmark = () => {
     if (!article) return;
-    markArticle(article.id, null, articles);
+    markArticle(article.id, null, visibleArticles);
   };
 
   if (!article) {
     return (
-      <main className="flex-1 min-w-0 bg-white p-8 flex flex-col items-center justify-center text-center text-neutral-400 overflow-y-auto">
-        <p className="text-base font-medium text-neutral-600">
+      <main className="flex-1 min-w-0 bg-white p-8 flex flex-col items-center justify-center text-center text-[#A3A3A3] overflow-y-auto">
+        <p className="text-base font-medium text-[#525252]">
           Nenhum artigo selecionado
         </p>
-        <p className="text-xs mt-1 text-neutral-400">
+        <p className="text-xs mt-1 text-[#A3A3A3]">
           Selecione um artigo na lista para visualizar todos os detalhes.
         </p>
       </main>
@@ -39,9 +42,9 @@ export default function ArticleDetail() {
   }
 
   return (
-    <main className="flex-1 min-w-0 bg-white p-8 overflow-y-auto flex flex-col gap-6">
+    <main className="flex-1 min-w-0 bg-white p-8 overflow-y-auto flex flex-col gap-6 select-text">
       {/* Action Bar / Marking Buttons */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E5E5E5]">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E5E5E5] select-none">
         <div className="flex items-center gap-2">
           <button
             onClick={() => handleMark('include')}
@@ -86,7 +89,7 @@ export default function ArticleDetail() {
         {currentStatus !== null && (
           <button
             onClick={handleUnmark}
-            className="px-3 py-2 text-xs font-medium text-neutral-500 hover:text-neutral-800 border border-transparent hover:border-[#E5E5E5] rounded-[6px] transition-colors cursor-pointer"
+            className="px-3 py-2 text-xs font-medium text-[#525252] hover:text-[#171717] border border-transparent hover:border-[#E5E5E5] rounded-[6px] transition-colors cursor-pointer"
           >
             Desmarcar
           </button>
