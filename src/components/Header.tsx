@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useArticleStore } from '../store/useArticleStore';
+import { useFilteredArticles } from '../hooks/useFilteredArticles';
 
 export default function Header() {
-  const { setArticles, sourceFileName } = useArticleStore();
+  const { articles, marks, setArticles, sourceFileName } = useArticleStore();
+  const { visibleArticles } = useFilteredArticles();
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = (message: string) => {
@@ -24,7 +26,7 @@ export default function Header() {
             showToast(`${res.articles.length} artigos carregados`);
           }
         }
-      } catch (err: unknown) {
+      } catch {
         showToast('Erro ao importar arquivo');
       }
     } else {
@@ -37,45 +39,98 @@ export default function Header() {
         if (file) {
           const buffer = await file.arrayBuffer();
           const { parseRisBuffer } = await import('../parsers/risParser');
-          const articles = parseRisBuffer(buffer);
-          setArticles(articles, file.name);
-          showToast(`${articles.length} artigos carregados`);
+          const parsed = parseRisBuffer(buffer);
+          setArticles(parsed, file.name);
+          showToast(`${parsed.length} artigos carregados`);
         }
       };
       input.click();
     }
   };
 
+  // Contadores em tempo real (Fase 7)
+  const { total, included, excluded, maybe, unmarked, visible } = useMemo(() => {
+    const totalCount = articles.length;
+    let inc = 0;
+    let exc = 0;
+    let may = 0;
+
+    for (const a of articles) {
+      const status = marks[a.id];
+      if (status === 'include') inc++;
+      else if (status === 'exclude') exc++;
+      else if (status === 'maybe') may++;
+    }
+
+    const un = totalCount - (inc + exc + may);
+    const vis = visibleArticles.length;
+
+    return {
+      total: totalCount,
+      included: inc,
+      excluded: exc,
+      maybe: may,
+      unmarked: un,
+      visible: vis,
+    };
+  }, [articles, marks, visibleArticles]);
+
   return (
-    <header className="h-[56px] px-4 flex items-center justify-between border-b border-neutral-200 bg-neutral-50 shrink-0">
+    <header className="h-[56px] px-4 flex items-center justify-between border-b border-[#E5E5E5] bg-[#FAFAFA] shrink-0 select-none">
       <div className="flex items-center gap-4">
-        <h1 className="font-semibold text-neutral-800 text-sm">
+        <h1 className="font-semibold text-[#171717] text-sm tracking-tight">
           Article Screener
         </h1>
         {sourceFileName && (
-          <span className="text-xs text-neutral-500 font-mono truncate max-w-[200px]" title={sourceFileName}>
+          <span
+            className="text-xs text-[#525252] font-mono truncate max-w-[180px] bg-white px-2 py-0.5 rounded border border-[#E5E5E5]"
+            title={sourceFileName}
+          >
             {sourceFileName}
           </span>
         )}
       </div>
 
+      {/* Contadores em tempo real (Fase 7) */}
+      <div className="flex items-center text-xs text-[#525252] gap-1.5 font-normal">
+        <span>Total: <strong className="font-semibold text-[#171717]">{total}</strong></span>
+        <span className="text-[#A3A3A3]">·</span>
+        <span className="inline-flex items-center gap-1">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
+          Incluídos: <strong className="font-semibold text-[#171717]">{included}</strong>
+        </span>
+        <span className="text-[#A3A3A3]">·</span>
+        <span className="inline-flex items-center gap-1">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#DC2626]" />
+          Excluídos: <strong className="font-semibold text-[#171717]">{excluded}</strong>
+        </span>
+        <span className="text-[#A3A3A3]">·</span>
+        <span className="inline-flex items-center gap-1">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#CA8A04]" />
+          Talvez: <strong className="font-semibold text-[#171717]">{maybe}</strong>
+        </span>
+        <span className="text-[#A3A3A3]">·</span>
+        <span className="inline-flex items-center gap-1">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#D4D4D4]" />
+          Não marcados: <strong className="font-semibold text-[#171717]">{unmarked}</strong>
+        </span>
+        <span className="text-[#A3A3A3]">·</span>
+        <span>Visíveis: <strong className="font-semibold text-[#171717]">{visible}</strong></span>
+      </div>
+
       <div className="flex items-center gap-3">
         {toast && (
-          <div className="text-xs bg-neutral-900 text-white px-3 py-1.5 rounded shadow-sm animate-fade-in">
+          <div className="text-xs bg-[#171717] text-white px-3 py-1.5 rounded-[6px] shadow-sm">
             {toast}
           </div>
         )}
 
         <button
           onClick={handleImport}
-          className="px-3 py-1.5 text-xs font-medium border border-neutral-300 rounded bg-white hover:bg-neutral-100 text-neutral-800 transition-colors"
+          className="px-3.5 py-2 text-xs font-medium border border-[#E5E5E5] rounded-[6px] bg-white hover:bg-neutral-100 text-[#171717] transition-colors cursor-pointer"
         >
           Importar .ris
         </button>
-
-        <div className="text-xs text-neutral-500 border border-dashed border-neutral-300 px-3 py-1 rounded">
-          Contadores (placeholder)
-        </div>
       </div>
     </header>
   );
