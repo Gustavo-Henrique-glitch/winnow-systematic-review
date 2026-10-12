@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { parseRisBuffer } from '../src/parsers/risParser';
 
 let mainWindow: BrowserWindow | null = null;
+let forceQuit = false;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -23,11 +24,11 @@ function createWindow() {
     mainWindow?.show();
   });
 
-  // Proteção contra fechamento de janela com marcações não exportadas (Fase 9)
-  mainWindow.on('close', () => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send('app:before-close');
-    }
+  // Proteção contra fechamento acidental com marcações não salvas (Fase 9)
+  mainWindow.on('close', (e) => {
+    if (forceQuit) return;
+    e.preventDefault();
+    mainWindow?.webContents.send('app:before-close');
   });
 
   if (process.env.VITE_DEV_SERVER_URL) {
@@ -119,10 +120,10 @@ ipcMain.handle('shell:openExternal', async (_event, url: string) => {
 });
 
 ipcMain.handle('app:forceClose', () => {
-  if (mainWindow) {
-    mainWindow.destroy();
+  forceQuit = true;
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.close();
   }
-  app.quit();
 });
 
 app.on('window-all-closed', () => {

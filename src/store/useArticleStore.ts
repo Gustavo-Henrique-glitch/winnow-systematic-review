@@ -29,6 +29,9 @@ export type ArticleStore = {
   // Histórico para desfaço (mínimo 50 níveis)
   undoStack: HistoryEntry[];
 
+  // Controle de alterações não exportadas (Fase 9)
+  hasUnsavedMarks: boolean;
+
   // Filtros
   filters: Filters;
 
@@ -44,6 +47,7 @@ export type ArticleStore = {
   markArticle: (id: string, status: ArticleStatus, visibleArticles?: Article[]) => void;
   undo: () => void;
   navigateArticle: (direction: 'prev' | 'next', visibleArticles: Article[]) => void;
+  setHasUnsavedMarks: (val: boolean) => void;
   clearAll: () => void;
 };
 
@@ -62,6 +66,7 @@ export const useArticleStore = create<ArticleStore>((set) => ({
   sourceFileName: null,
   marks: {},
   undoStack: [],
+  hasUnsavedMarks: false,
   filters: initialFilters,
   selectedId: null,
 
@@ -71,6 +76,7 @@ export const useArticleStore = create<ArticleStore>((set) => ({
       sourceFileName,
       marks: {},
       undoStack: [],
+      hasUnsavedMarks: false,
       selectedId: articles.length > 0 ? articles[0].id : null,
     }),
 
@@ -92,6 +98,7 @@ export const useArticleStore = create<ArticleStore>((set) => ({
         ...state.marks,
         [id]: status,
       },
+      hasUnsavedMarks: true,
     })),
 
   markArticle: (id, status, visibleArticles) =>
@@ -130,6 +137,7 @@ export const useArticleStore = create<ArticleStore>((set) => ({
           [id]: status,
         },
         undoStack: newUndoStack,
+        hasUnsavedMarks: true,
         selectedId: nextSelectedId,
       };
     }),
@@ -147,6 +155,7 @@ export const useArticleStore = create<ArticleStore>((set) => ({
           [lastEntry.articleId]: lastEntry.previousStatus,
         },
         undoStack: newUndoStack,
+        hasUnsavedMarks: true,
         selectedId: lastEntry.articleId,
       };
     }),
@@ -171,12 +180,15 @@ export const useArticleStore = create<ArticleStore>((set) => ({
       return state;
     }),
 
+  setHasUnsavedMarks: (val) => set({ hasUnsavedMarks: val }),
+
   clearAll: () =>
     set({
       articles: [],
       sourceFileName: null,
       marks: {},
       undoStack: [],
+      hasUnsavedMarks: false,
       filters: initialFilters,
       selectedId: null,
     }),

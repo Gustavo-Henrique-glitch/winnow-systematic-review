@@ -2,12 +2,22 @@ import { useState, useMemo } from 'react';
 import { useArticleStore } from '../store/useArticleStore';
 import { useFilteredArticles } from '../hooks/useFilteredArticles';
 import ExportModal from './ExportModal';
+import UnsavedWorkModal from './UnsavedWorkModal';
 
 export default function Header() {
-  const { articles, marks, setArticles, sourceFileName } = useArticleStore();
+  const {
+    articles,
+    marks,
+    hasUnsavedMarks,
+    setHasUnsavedMarks,
+    setArticles,
+    sourceFileName,
+  } = useArticleStore();
   const { visibleArticles } = useFilteredArticles();
+
   const [toast, setToast] = useState<string | null>(null);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [isImportConfirmOpen, setIsImportConfirmOpen] = useState(false);
 
   const showToast = (message: string) => {
     setToast(message);
@@ -16,7 +26,7 @@ export default function Header() {
     }, 4000);
   };
 
-  const handleImport = async () => {
+  const executeImport = async () => {
     if (window.electronAPI?.openRisFile) {
       try {
         const res = await window.electronAPI.openRisFile();
@@ -79,6 +89,20 @@ export default function Header() {
 
   const markedCount = included + excluded + maybe;
 
+  // Verificação de trabalho não salvo antes de importar (Fase 9)
+  const handleImportClick = () => {
+    if (hasUnsavedMarks && markedCount > 0) {
+      setIsImportConfirmOpen(true);
+    } else {
+      executeImport();
+    }
+  };
+
+  const handleExportSuccess = (msg: string) => {
+    setHasUnsavedMarks(false);
+    showToast(msg);
+  };
+
   return (
     <>
       <header className="h-[56px] px-4 flex items-center justify-between border-b border-[#E5E5E5] bg-[#FAFAFA] shrink-0 select-none">
@@ -131,7 +155,7 @@ export default function Header() {
           )}
 
           <button
-            onClick={handleImport}
+            onClick={handleImportClick}
             className="px-3.5 py-2 text-xs font-medium border border-[#E5E5E5] rounded-[6px] bg-white hover:bg-neutral-100 text-[#171717] transition-colors cursor-pointer"
           >
             Importar .ris
@@ -148,10 +172,27 @@ export default function Header() {
         </div>
       </header>
 
+      {/* Modal de Exportação */}
       <ExportModal
         isOpen={isExportModalOpen}
         onClose={() => setIsExportModalOpen(false)}
-        onSuccess={showToast}
+        onSuccess={handleExportSuccess}
+      />
+
+      {/* Modal de Proteção antes de Importar (Fase 9) */}
+      <UnsavedWorkModal
+        isOpen={isImportConfirmOpen}
+        type="import"
+        markedCount={markedCount}
+        onExport={() => {
+          setIsImportConfirmOpen(false);
+          setIsExportModalOpen(true);
+        }}
+        onProceedWithoutExport={() => {
+          setIsImportConfirmOpen(false);
+          executeImport();
+        }}
+        onCancel={() => setIsImportConfirmOpen(false)}
       />
     </>
   );
