@@ -1,8 +1,9 @@
 import { useArticleStore } from '../store/useArticleStore';
 
 export default function ArticleDetail() {
-  const { articles, selectedId } = useArticleStore();
+  const { articles, selectedId, marks, markArticle } = useArticleStore();
   const article = articles.find((a) => a.id === selectedId);
+  const currentStatus = article ? marks[article.id] || null : null;
 
   const handleOpenDoi = (e: React.MouseEvent, doi: string) => {
     e.preventDefault();
@@ -12,6 +13,16 @@ export default function ArticleDetail() {
     } else {
       window.open(url, '_blank', 'noopener,noreferrer');
     }
+  };
+
+  const handleMark = (status: 'include' | 'exclude' | 'maybe') => {
+    if (!article) return;
+    markArticle(article.id, status, articles);
+  };
+
+  const handleUnmark = () => {
+    if (!article) return;
+    markArticle(article.id, null, articles);
   };
 
   if (!article) {
@@ -29,6 +40,59 @@ export default function ArticleDetail() {
 
   return (
     <main className="flex-1 min-w-0 bg-white p-8 overflow-y-auto flex flex-col gap-6">
+      {/* Action Bar / Marking Buttons */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E5E5E5]">
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => handleMark('include')}
+            className={`px-4 py-2.5 text-xs font-semibold rounded-[6px] border transition-colors flex items-center gap-2 cursor-pointer ${
+              currentStatus === 'include'
+                ? 'bg-green-50 border-[#16A34A] text-[#16A34A]'
+                : 'border-[#E5E5E5] text-[#171717] hover:border-[#16A34A] hover:text-[#16A34A]'
+            }`}
+            title="Atalho: I"
+          >
+            <span className="w-2 h-2 rounded-full bg-[#16A34A]" />
+            Incluir <span className="text-[10px] text-neutral-400 font-normal">[I]</span>
+          </button>
+
+          <button
+            onClick={() => handleMark('exclude')}
+            className={`px-4 py-2.5 text-xs font-semibold rounded-[6px] border transition-colors flex items-center gap-2 cursor-pointer ${
+              currentStatus === 'exclude'
+                ? 'bg-red-50 border-[#DC2626] text-[#DC2626]'
+                : 'border-[#E5E5E5] text-[#171717] hover:border-[#DC2626] hover:text-[#DC2626]'
+            }`}
+            title="Atalho: E"
+          >
+            <span className="w-2 h-2 rounded-full bg-[#DC2626]" />
+            Excluir <span className="text-[10px] text-neutral-400 font-normal">[E]</span>
+          </button>
+
+          <button
+            onClick={() => handleMark('maybe')}
+            className={`px-4 py-2.5 text-xs font-semibold rounded-[6px] border transition-colors flex items-center gap-2 cursor-pointer ${
+              currentStatus === 'maybe'
+                ? 'bg-amber-50 border-[#CA8A04] text-[#CA8A04]'
+                : 'border-[#E5E5E5] text-[#171717] hover:border-[#CA8A04] hover:text-[#CA8A04]'
+            }`}
+            title="Atalho: T"
+          >
+            <span className="w-2 h-2 rounded-full bg-[#CA8A04]" />
+            Talvez <span className="text-[10px] text-neutral-400 font-normal">[T]</span>
+          </button>
+        </div>
+
+        {currentStatus !== null && (
+          <button
+            onClick={handleUnmark}
+            className="px-3 py-2 text-xs font-medium text-neutral-500 hover:text-neutral-800 border border-transparent hover:border-[#E5E5E5] rounded-[6px] transition-colors cursor-pointer"
+          >
+            Desmarcar
+          </button>
+        )}
+      </div>
+
       {/* Title */}
       <div>
         <h2 className="text-xl font-semibold text-[#171717] leading-snug">
@@ -37,10 +101,10 @@ export default function ArticleDetail() {
       </div>
 
       {/* Metadata */}
-      <div className="flex flex-col gap-2 text-[13px] text-[#525252] border-y border-neutral-100 py-3">
+      <div className="flex flex-col gap-2 text-[13px] text-[#525252] border-y border-[#E5E5E5] py-3">
         {article.authors.length > 0 && (
           <div>
-            <span className="font-medium text-neutral-700">Autores: </span>
+            <span className="font-medium text-[#171717]">Autores: </span>
             <span>{article.authors.join('; ')}</span>
           </div>
         )}
@@ -48,24 +112,24 @@ export default function ArticleDetail() {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           {article.year !== null && (
             <div>
-              <span className="font-medium text-neutral-700">Ano: </span>
+              <span className="font-medium text-[#171717]">Ano: </span>
               <span>{article.year}</span>
             </div>
           )}
 
           {article.journal && (
             <div>
-              <span className="font-medium text-neutral-700">Periódico: </span>
+              <span className="font-medium text-[#171717]">Periódico: </span>
               <span>{article.journal}</span>
             </div>
           )}
 
           {article.doi && (
             <div>
-              <span className="font-medium text-neutral-700">DOI: </span>
+              <span className="font-medium text-[#171717]">DOI: </span>
               <button
                 onClick={(e) => handleOpenDoi(e, article.doi)}
-                className="text-neutral-900 underline underline-offset-2 hover:text-black cursor-pointer"
+                className="text-[#171717] underline underline-offset-2 hover:text-black cursor-pointer"
                 title="Abrir no navegador padrão"
               >
                 {article.doi}
@@ -78,13 +142,13 @@ export default function ArticleDetail() {
       {/* Keywords */}
       {article.keywords.length > 0 && (
         <div className="flex flex-wrap gap-1.5 items-center">
-          <span className="text-xs font-medium text-neutral-600 mr-1">
+          <span className="text-xs font-medium text-[#525252] mr-1">
             Palavras-chave:
           </span>
           {article.keywords.map((kw, i) => (
             <span
               key={`${kw}-${i}`}
-              className="text-xs px-2 py-0.5 rounded bg-neutral-100 text-neutral-700 border border-neutral-200"
+              className="text-xs px-2.5 py-1 rounded-[6px] bg-[#FAFAFA] text-[#171717] border border-[#E5E5E5]"
             >
               {kw}
             </span>
@@ -94,13 +158,13 @@ export default function ArticleDetail() {
 
       {/* Abstract */}
       <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-semibold text-neutral-800">Resumo</h3>
+        <h3 className="text-sm font-semibold text-[#171717]">Resumo</h3>
         {article.abstract ? (
-          <p className="text-sm leading-relaxed text-[#171717] whitespace-pre-line text-justify">
+          <p className="text-sm leading-[1.6] text-[#171717] whitespace-pre-line text-justify">
             {article.abstract}
           </p>
         ) : (
-          <p className="text-sm italic text-neutral-400">
+          <p className="text-sm italic text-[#A3A3A3]">
             Nenhum abstract disponível para este artigo.
           </p>
         )}

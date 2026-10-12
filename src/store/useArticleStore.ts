@@ -11,6 +11,13 @@ export type Filters = {
   excludeTerms: string[];
 };
 
+export interface HistoryEntry {
+  articleId: string;
+  previousStatus: ArticleStatus;
+  newStatus: ArticleStatus;
+  previousSelectedId: string | null;
+}
+
 export type ArticleStore = {
   // Dados
   articles: Article[];
@@ -19,18 +26,24 @@ export type ArticleStore = {
   // Marcações (map por id para lookup O(1))
   marks: Record<string, ArticleStatus>;
 
+  // Histórico para desfaço (mínimo 50 níveis)
+  undoStack: HistoryEntry[];
+
   // Filtros
   filters: Filters;
 
   // Seleção
   selectedId: string | null;
 
-  // Actions (setters básicos da Fase 2)
+  // Actions
   setArticles: (articles: Article[], sourceFileName: string) => void;
   setSelectedId: (id: string | null) => void;
   setFilter: <K extends keyof Filters>(key: K, value: Filters[K]) => void;
   resetFilters: () => void;
   setMark: (id: string, status: ArticleStatus) => void;
+  markArticle: (id: string, status: ArticleStatus, visibleArticles?: Article[]) => void;
+  undo: () => void;
+  navigateArticle: (direction: 'prev' | 'next', visibleArticles: Article[]) => void;
   clearAll: () => void;
 };
 
@@ -42,10 +55,13 @@ const initialFilters: Filters = {
   excludeTerms: [],
 };
 
+const MAX_UNDO_LEVELS = 50;
+
 export const useArticleStore = create<ArticleStore>((set) => ({
   articles: [],
   sourceFileName: null,
   marks: {},
+  undoStack: [],
   filters: initialFilters,
   selectedId: null,
 
@@ -54,6 +70,7 @@ export const useArticleStore = create<ArticleStore>((set) => ({
       articles,
       sourceFileName,
       marks: {},
+      undoStack: [],
       selectedId: articles.length > 0 ? articles[0].id : null,
     }),
 
@@ -77,11 +94,89 @@ export const useArticleStore = create<ArticleStore>((set) => ({
       },
     })),
 
+  markArticle: (id, status, visibleArticles) =>
+    set((state) => {
+      const prevStatus = state.marks[id] ?? null;
+
+      // Se o status for o mesmo, não precisa alterar
+      if (prevStatus === status) {
+        return state;
+      }
+
+      const historyEntry: HistoryEntry = {
+        articleId: id,
+        previousStatus: prevStatus,
+        newStatus: status,
+        previousSelectedId: state.selectedId,
+      };
+
+      const newUndoStack = [...state.undoStack, historyEntry];
+      if (newUndoStack.length > MAX_UNDO_LEVELS) {
+        newUndoStack.shift();
+      }
+
+      // Calcula próximo artigo na lista visível
+      let nextSelectedId = state.selectedId;
+      if (visibleArticles && visibleArticles.length > 0) {
+        const currentIndex = visibleArticles.findIndex((a) => a.id === id);
+        if (currentIndex !== -1 && currentIndex < visibleArticles.length - 1) {
+          nextSelectedId = visibleArticles[currentIndex + 1].id;
+        }
+      }
+
+      return {
+        marks: {
+          ...state.marks,
+          [id]: status,
+        },
+        undoStack: newUndoStack,
+        selectedId: nextSelectedId,
+      };
+    }),
+
+  undo: () =>
+    set((state) => {
+      if (state.undoStack.length === 0) return state;
+
+      const newUndoStack = [...state.undoStack];
+      const lastEntry = newUndoStack.pop()!;
+
+      return {
+        marks: {
+          ...state.marks,
+          [lastEntry.articleId]: lastEntry.previousStatus,
+        },
+        undoStack: newUndoStack,
+        selectedId: lastEntry.articleId,
+      };
+    }),
+
+  navigateArticle: (direction, visibleArticles) =>
+    set((state) => {
+      if (!visibleArticles || visibleArticles.length === 0) return state;
+
+      const currentIndex = visibleArticles.findIndex((a) => a.id === state.selectedId);
+      if (currentIndex === -1) {
+        return { selectedId: visibleArticles[0].id };
+      }
+
+      if (direction === 'prev' && currentIndex > 0) {
+        return { selectedId: visibleArticles[currentIndex - 1].id };
+      }
+
+      if (direction === 'next' && currentIndex < visibleArticles.length - 1) {
+        return { selectedId: visibleArticles[currentIndex + 1].id };
+      }
+
+      return state;
+    }),
+
   clearAll: () =>
     set({
       articles: [],
       sourceFileName: null,
       marks: {},
+      undoStack: [],
       filters: initialFilters,
       selectedId: null,
     }),
