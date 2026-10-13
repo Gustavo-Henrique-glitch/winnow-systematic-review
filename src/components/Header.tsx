@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Upload, Download } from 'lucide-react';
+import { Upload, Download, Eraser } from 'lucide-react';
 import { useArticleStore } from '../store/useArticleStore';
 import { useFilteredArticles } from '../hooks/useFilteredArticles';
 import ExportModal from './ExportModal';
@@ -13,12 +13,15 @@ export default function Header() {
     setHasUnsavedMarks,
     setArticles,
     sourceFileName,
+    clearAll,
   } = useArticleStore();
   const { visibleArticles } = useFilteredArticles();
 
   const [toast, setToast] = useState<string | null>(null);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isImportConfirmOpen, setIsImportConfirmOpen] = useState(false);
+  const [isNewSessionConfirmOpen, setIsNewSessionConfirmOpen] = useState(false);
+  const [isNewSessionExportModalOpen, setIsNewSessionExportModalOpen] = useState(false);
 
   const showToast = (message: string) => {
     setToast(message);
@@ -116,6 +119,26 @@ export default function Header() {
     showToast(msg);
   };
 
+  // Fase M5 — "Nova sessão": sempre pede confirmação, pois clearAll()
+  // descarta não só as marcações mas também os artigos importados e os
+  // filtros ativos (volta a sessão ao estado inicial do app).
+  const handleNewSessionClick = () => {
+    if (articles.length === 0) return;
+    setIsNewSessionConfirmOpen(true);
+  };
+
+  const handleNewSessionProceed = () => {
+    setIsNewSessionConfirmOpen(false);
+    clearAll();
+    showToast('Nova sessão iniciada');
+  };
+
+  const handleNewSessionExportSuccess = (msg: string) => {
+    setIsNewSessionExportModalOpen(false);
+    clearAll();
+    showToast(msg);
+  };
+
   return (
     <>
       <header className="h-[56px] px-4 flex items-center justify-between border-b border-[#E5E5E5] bg-[#FAFAFA] shrink-0 select-none">
@@ -184,6 +207,17 @@ export default function Header() {
             <Download className="w-4 h-4 text-inherit" />
             <span>Exportar</span>
           </button>
+
+          <button
+            onClick={handleNewSessionClick}
+            disabled={articles.length === 0}
+            aria-label="Começar nova sessão, apagando artigos importados, marcações e filtros"
+            className="h-[36px] px-3.5 text-[13px] font-medium border border-[#E5E5E5] rounded-[6px] bg-transparent hover:bg-[#F5F5F5] text-[#171717] disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150 flex items-center gap-2 cursor-pointer"
+            title={articles.length === 0 ? 'Nenhuma sessão ativa' : 'Apagar tudo e começar do zero'}
+          >
+            <Eraser className="w-4 h-4 text-inherit" />
+            <span>Nova sessão</span>
+          </button>
         </div>
       </header>
 
@@ -208,6 +242,26 @@ export default function Header() {
           executeImport();
         }}
         onCancel={() => setIsImportConfirmOpen(false)}
+      />
+
+      {/* Modal de Confirmação de Nova Sessão (Fase M5) */}
+      <UnsavedWorkModal
+        isOpen={isNewSessionConfirmOpen}
+        type="newSession"
+        markedCount={markedCount}
+        onExport={() => {
+          setIsNewSessionConfirmOpen(false);
+          setIsNewSessionExportModalOpen(true);
+        }}
+        onProceedWithoutExport={handleNewSessionProceed}
+        onCancel={() => setIsNewSessionConfirmOpen(false)}
+      />
+
+      {/* Modal de Exportação engatilhado pelo fluxo de Nova Sessão */}
+      <ExportModal
+        isOpen={isNewSessionExportModalOpen}
+        onClose={() => setIsNewSessionExportModalOpen(false)}
+        onSuccess={handleNewSessionExportSuccess}
       />
     </>
   );
