@@ -13,6 +13,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@mkljczk/bergamot-translator": "^0.4.16",
     "@tanstack/react-virtual": "^3.14.0",
     "franc-min": "^6.2.0",
     "lucide-react": "^0.500.0",

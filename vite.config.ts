@@ -14,15 +14,27 @@ import { defineConfig, type Plugin } from 'vite';
  * the DOM style property, which CSP's style-src also governs (not just
  * <style> tags/<link>) — without it the virtualized article list would
  * render with every row collapsed at (0,0).
+ *
+ * script-src keeps 'wasm-unsafe-eval' (Fase M4): the Bergamot offline
+ * translator compiles a WebAssembly module inside a dedicated Worker,
+ * which inherits this page's CSP — without this keyword WASM
+ * instantiation is blocked. Note this is the narrower
+ * 'wasm-unsafe-eval', not 'unsafe-eval' (no arbitrary JS eval allowed).
+ *
+ * connect-src allows bergamot.s3.amazonaws.com (Fase M4): the
+ * translation model registry and model files are fetched on-demand
+ * from there on first translation use; everything else in the app
+ * stays 'self'-only.
  */
 function productionCsp(): Plugin {
   const csp = [
     "default-src 'self'",
-    "script-src 'self'",
+    "script-src 'self' 'wasm-unsafe-eval'",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self'",
-    "connect-src 'self'",
+    "connect-src 'self' https://bergamot.s3.amazonaws.com",
+    "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'none'",
