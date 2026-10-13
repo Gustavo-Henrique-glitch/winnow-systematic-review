@@ -193,3 +193,14 @@ export const useArticleStore = create<ArticleStore>((set) => ({
       selectedId: null,
     }),
 }));
+
+/**
+ * Single source of truth for "how many articles are marked" — used by
+ * both Header (export button / counters) and App (unsaved-work guard
+ * on exit/import) so the two can't drift out of sync (see
+ * AUDIT_REPORT.md, finding M6). As a Zustand selector, components using
+ * it only re-render when the resulting count actually changes, not on
+ * every individual mark toggle.
+ */
+export const selectMarkedCount = (state: ArticleStore): number =>
+  Object.values(state.marks).filter(Boolean).length;

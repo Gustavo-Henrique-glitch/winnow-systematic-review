@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Upload, Download, Eraser } from 'lucide-react';
-import { useArticleStore } from '../store/useArticleStore';
+import { useArticleStore, selectMarkedCount } from '../store/useArticleStore';
 import { useFilteredArticlesContext } from '../context/FilteredArticlesContext';
 import ExportModal from './ExportModal';
 import UnsavedWorkModal from './UnsavedWorkModal';
@@ -13,6 +13,7 @@ export default function Header() {
   const setArticles = useArticleStore((s) => s.setArticles);
   const sourceFileName = useArticleStore((s) => s.sourceFileName);
   const clearAll = useArticleStore((s) => s.clearAll);
+  const markedCount = useArticleStore(selectMarkedCount);
   const { visibleArticles } = useFilteredArticlesContext();
 
   const [toast, setToast] = useState<string | null>(null);
@@ -100,8 +101,6 @@ export default function Header() {
       visible: vis,
     };
   }, [articles, marks, visibleArticles]);
-
-  const markedCount = included + excluded + maybe;
 
   // Verificação de trabalho não salvo antes de importar (Fase 9)
   const handleImportClick = () => {

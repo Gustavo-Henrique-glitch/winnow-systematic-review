@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { useArticleStore } from './useArticleStore';
+import { useArticleStore, selectMarkedCount } from './useArticleStore';
 import type { Article } from '../types/article';
 
 const sampleArticle1: Article = {
@@ -158,5 +158,17 @@ describe('useArticleStore', () => {
     expect(state.undoStack).toEqual([]);
     expect(state.selectedId).toBeNull();
     expect(state.filters.query).toBe('');
+  });
+
+  it('selectMarkedCount counts only non-null marks (M1c)', () => {
+    useArticleStore.getState().setArticles(articleList, 'test.ris');
+    expect(selectMarkedCount(useArticleStore.getState())).toBe(0);
+
+    useArticleStore.getState().markArticle('art-1', 'include', articleList);
+    useArticleStore.getState().markArticle('art-2', 'exclude', articleList);
+    expect(selectMarkedCount(useArticleStore.getState())).toBe(2);
+
+    useArticleStore.getState().markArticle('art-1', null, articleList);
+    expect(selectMarkedCount(useArticleStore.getState())).toBe(1);
   });
 });

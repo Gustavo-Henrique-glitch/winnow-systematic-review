@@ -5,7 +5,7 @@ import ArticleList from './components/ArticleList';
 import ArticleDetail from './components/ArticleDetail';
 import ExportModal from './components/ExportModal';
 import UnsavedWorkModal from './components/UnsavedWorkModal';
-import { useArticleStore } from './store/useArticleStore';
+import { useArticleStore, selectMarkedCount } from './store/useArticleStore';
 import { FilteredArticlesProvider, useFilteredArticlesContext } from './context/FilteredArticlesContext';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 
@@ -18,9 +18,9 @@ export default function App() {
 }
 
 function AppContent() {
-  const marks = useArticleStore((s) => s.marks);
   const hasUnsavedMarks = useArticleStore((s) => s.hasUnsavedMarks);
   const setHasUnsavedMarks = useArticleStore((s) => s.setHasUnsavedMarks);
+  const markedCount = useArticleStore(selectMarkedCount);
   const { visibleArticles } = useFilteredArticlesContext();
 
   const [isExitConfirmOpen, setIsExitConfirmOpen] = useState(false);
@@ -28,8 +28,6 @@ function AppContent() {
 
   // Ativa atalhos de teclado globais operando na lista filtrada visível
   useKeyboardShortcuts(visibleArticles);
-
-  const markedCount = Object.values(marks).filter(Boolean).length;
 
   // Intercepta fechamento da janela (Fase 9)
   useEffect(() => {
