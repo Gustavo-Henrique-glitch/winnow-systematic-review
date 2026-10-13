@@ -1,8 +1,30 @@
 {
   "name": "article-screener",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "private": true,
-  "description": "Desktop app for scientific article screening",
+  "description": "Desktop app for fast, offline-first screening and triage of scientific articles exported from Rayyan, EndNote, Zotero and other reference managers as .ris files",
+  "author": "Gustavo Henrique Mendes Pinheiro",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SEU-USUARIO/article-screener.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SEU-USUARIO/article-screener/issues"
+  },
+  "homepage": "https://github.com/SEU-USUARIO/article-screener#readme",
+  "keywords": [
+    "systematic-review",
+    "literature-review",
+    "scoping-review",
+    "article-screening",
+    "ris",
+    "electron",
+    "research-tools",
+    "rayyan",
+    "asreview",
+    "pibic"
+  ],
   "main": "dist-electron/main.js",
   "scripts": {
     "dev": "vite",
@@ -78,6 +100,7 @@
   },
   "allowScripts": {
     "electron@33.4.11": true,
-    "esbuild@0.25.12": true
+    "esbuild@0.25.12": true,
+    "electron-winstaller@5.4.0": true
   }
 }
