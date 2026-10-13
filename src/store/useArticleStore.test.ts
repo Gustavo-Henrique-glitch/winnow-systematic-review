@@ -156,6 +156,7 @@ describe('useArticleStore', () => {
     useArticleStore.getState().setArticles(articleList, 'test.ris');
     useArticleStore.getState().markArticle('art-1', 'include', articleList);
     useArticleStore.getState().setFilter('query', 'test');
+    useArticleStore.getState().setTranslation('art-1', 'abstract', 'texto traduzido');
 
     useArticleStore.getState().clearAll();
 
@@ -166,6 +167,32 @@ describe('useArticleStore', () => {
     expect(state.undoStack).toEqual([]);
     expect(state.selectedId).toBeNull();
     expect(state.filters.query).toBe('');
+    expect(state.translationCache).toEqual({});
+  });
+
+  it('setTranslation caches title/abstract translations per article independently (M4)', () => {
+    useArticleStore.getState().setArticles(articleList, 'test.ris');
+
+    useArticleStore.getState().setTranslation('art-1', 'abstract', 'resumo traduzido');
+    useArticleStore.getState().setTranslation('art-1', 'title', 'titulo traduzido');
+    useArticleStore.getState().setTranslation('art-2', 'abstract', 'outro resumo');
+
+    const state = useArticleStore.getState();
+    expect(state.translationCache['art-1']).toEqual({
+      abstract: 'resumo traduzido',
+      title: 'titulo traduzido',
+    });
+    expect(state.translationCache['art-2']).toEqual({ abstract: 'outro resumo' });
+    expect(state.translationCache['art-3']).toBeUndefined();
+  });
+
+  it('setTranslation cache is cleared when a new file is imported (M4)', () => {
+    useArticleStore.getState().setArticles(articleList, 'test.ris');
+    useArticleStore.getState().setTranslation('art-1', 'abstract', 'resumo traduzido');
+    expect(useArticleStore.getState().translationCache['art-1']).toBeDefined();
+
+    useArticleStore.getState().setArticles(articleList, 'test2.ris');
+    expect(useArticleStore.getState().translationCache).toEqual({});
   });
 
   it('markArticlesBulk marks many articles as one undoable step (M2)', () => {

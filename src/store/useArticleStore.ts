@@ -32,6 +32,12 @@ export type Filters = {
   sortBy: 'original' | 'title-asc' | 'title-desc' | 'year-asc' | 'year-desc';
 };
 
+/** Fase M4 — cached EN→PT translation for one article's title/abstract. */
+export type ArticleTranslation = {
+  title?: string;
+  abstract?: string;
+};
+
 /**
  * One undo step. `changes` holds every article whose mark actually
  * changed as part of this step — a single-article action (keyboard
@@ -75,6 +81,9 @@ export type ArticleStore = {
   // Seleção
   selectedId: string | null;
 
+  // Fase M4 — traduções em cache por artigo (limpo ao importar novo arquivo)
+  translationCache: Record<string, ArticleTranslation>;
+
   // Actions
   setArticles: (articles: Article[], sourceFileName: string) => void;
   setSelectedId: (id: string | null) => void;
@@ -87,6 +96,7 @@ export type ArticleStore = {
   undo: () => void;
   navigateArticle: (direction: 'prev' | 'next', visibleArticles: Article[]) => void;
   setHasUnsavedMarks: (val: boolean) => void;
+  setTranslation: (articleId: string, field: 'title' | 'abstract', text: string) => void;
   clearAll: () => void;
 };
 
@@ -145,6 +155,7 @@ export const useArticleStore = create<ArticleStore>((set) => ({
   hasUnsavedMarks: false,
   filters: initialFilters,
   selectedId: null,
+  translationCache: {},
 
   setArticles: (articles, sourceFileName) =>
     set({
@@ -154,6 +165,7 @@ export const useArticleStore = create<ArticleStore>((set) => ({
       undoStack: [],
       hasUnsavedMarks: false,
       selectedId: articles.length > 0 ? articles[0].id : null,
+      translationCache: {},
     }),
 
   setSelectedId: (id) => set({ selectedId: id }),
@@ -264,6 +276,14 @@ export const useArticleStore = create<ArticleStore>((set) => ({
 
   setHasUnsavedMarks: (val) => set({ hasUnsavedMarks: val }),
 
+  setTranslation: (articleId, field, text) =>
+    set((state) => ({
+      translationCache: {
+        ...state.translationCache,
+        [articleId]: { ...state.translationCache[articleId], [field]: text },
+      },
+    })),
+
   clearAll: () =>
     set({
       articles: [],
@@ -273,6 +293,7 @@ export const useArticleStore = create<ArticleStore>((set) => ({
       hasUnsavedMarks: false,
       filters: initialFilters,
       selectedId: null,
+      translationCache: {},
     }),
 }));
 
