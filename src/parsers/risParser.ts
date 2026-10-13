@@ -267,3 +267,23 @@ export function parseRisBuffer(buffer: ArrayBuffer): Article[] {
   const content = decodeBuffer(buffer);
   return parseRisString(content);
 }
+
+/**
+ * Shared warning message shown when a file has content but no record
+ * matched the RIS tag pattern — distinguishes "formato não reconhecido"
+ * from a genuinely empty file, used by both the Electron main process
+ * and the web dev-mode import fallback.
+ */
+export const RIS_NO_RECORDS_WARNING =
+  'Arquivo lido, mas nenhum registro RIS foi reconhecido. Verifique se o arquivo está no formato .ris correto (blocos "TY ... ER").';
+
+/**
+ * Returns a warning message when the decoded content is non-empty but no
+ * articles were parsed from it, or null otherwise (either articles were
+ * found, or the file itself was empty/whitespace-only).
+ */
+export function getEmptyResultWarning(decodedContent: string, articleCount: number): string | null {
+  if (articleCount > 0) return null;
+  if (decodedContent.trim().length === 0) return null;
+  return RIS_NO_RECORDS_WARNING;
+}

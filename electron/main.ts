@@ -1,7 +1,7 @@
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
-import { parseRisBuffer } from '../src/parsers/risParser';
+import { parseRisString, decodeBuffer, getEmptyResultWarning } from '../src/parsers/risParser';
 
 let mainWindow: BrowserWindow | null = null;
 let forceQuit = false;
@@ -60,12 +60,15 @@ ipcMain.handle('dialog:openRisFile', async () => {
   try {
     const buffer = await fs.promises.readFile(filePath);
     const arrayBuffer = buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
-    const articles = parseRisBuffer(arrayBuffer);
+    const decoded = decodeBuffer(arrayBuffer);
+    const articles = parseRisString(decoded);
+    const warning = getEmptyResultWarning(decoded, articles.length) ?? undefined;
     return {
       canceled: false,
       filePath,
       fileName,
       articles,
+      warning,
     };
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Falha ao ler o arquivo';

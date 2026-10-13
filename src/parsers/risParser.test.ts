@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseRisString, decodeBuffer } from './risParser';
+import { parseRisString, decodeBuffer, getEmptyResultWarning } from './risParser';
 
 describe('RIS Parser', () => {
   it('parses a minimal record (TI + ER only)', () => {
@@ -414,6 +414,23 @@ describe('Tag separator variants (A1)', () => {
     const articles = parseRisString(ris);
     expect(articles).toHaveLength(1);
     expect(articles[0].abstract).toBe('This AI-based approach improves outcomes.');
+  });
+});
+
+describe('getEmptyResultWarning (M8)', () => {
+  it('returns null when articles were found', () => {
+    expect(getEmptyResultWarning('TY  - JOUR\nTI  - X\nER  - ', 1)).toBeNull();
+  });
+
+  it('returns null when the file is genuinely empty', () => {
+    expect(getEmptyResultWarning('', 0)).toBeNull();
+    expect(getEmptyResultWarning('   \n  \n', 0)).toBeNull();
+  });
+
+  it('returns a warning when content exists but no record was recognized', () => {
+    const warning = getEmptyResultWarning('this is not a RIS file at all', 0);
+    expect(warning).not.toBeNull();
+    expect(warning).toContain('nenhum registro RIS');
   });
 });
 

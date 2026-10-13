@@ -6,6 +6,8 @@ export interface OpenRisResult {
   fileName?: string;
   articles?: Article[];
   error?: string;
+  /** Set when the file had content but no RIS record was recognized. */
+  warning?: string;
 }
 
 export interface SaveFileResult {

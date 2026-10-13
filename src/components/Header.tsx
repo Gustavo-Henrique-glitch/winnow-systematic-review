@@ -36,7 +36,11 @@ export default function Header() {
             showToast(`Erro: ${res.error}`);
           } else if (res.articles && res.fileName) {
             setArticles(res.articles, res.fileName);
-            showToast(`${res.articles.length} artigos carregados`);
+            if (res.articles.length === 0 && res.warning) {
+              showToast(res.warning);
+            } else {
+              showToast(`${res.articles.length} artigos carregados`);
+            }
           }
         }
       } catch {
@@ -51,10 +55,18 @@ export default function Header() {
         const file = (e.target as HTMLInputElement).files?.[0];
         if (file) {
           const buffer = await file.arrayBuffer();
-          const { parseRisBuffer } = await import('../parsers/risParser');
-          const parsed = parseRisBuffer(buffer);
+          const { decodeBuffer, parseRisString, getEmptyResultWarning } = await import(
+            '../parsers/risParser'
+          );
+          const decoded = decodeBuffer(buffer);
+          const parsed = parseRisString(decoded);
           setArticles(parsed, file.name);
-          showToast(`${parsed.length} artigos carregados`);
+          const warning = getEmptyResultWarning(decoded, parsed.length);
+          if (warning) {
+            showToast(warning);
+          } else {
+            showToast(`${parsed.length} artigos carregados`);
+          }
         }
       };
       input.click();
