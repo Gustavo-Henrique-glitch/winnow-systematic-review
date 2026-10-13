@@ -1,4 +1,5 @@
 import type { Article } from './article';
+import type { SerializedTranslationModel } from './translation';
 
 export interface OpenRisResult {
   canceled: boolean;
@@ -27,6 +28,11 @@ export interface ElectronAPI {
   openExternal: (url: string) => Promise<boolean>;
   onBeforeClose?: (callback: () => void) => void;
   forceClose?: () => Promise<void>;
+  /** Fase M4 — on-disk cache for the Bergamot translation model (~17-22MB), in userData. */
+  translationModelCache?: {
+    read: (key: string) => Promise<SerializedTranslationModel | null>;
+    write: (key: string, data: SerializedTranslationModel) => Promise<boolean>;
+  };
 }
 
 declare global {

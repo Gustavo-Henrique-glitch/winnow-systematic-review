@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
+import type { SerializedTranslationModel } from '../src/types/translation';
 
 contextBridge.exposeInMainWorld('electronAPI', {
   platform: process.platform,
@@ -13,4 +14,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('app:before-close', callback);
   },
   forceClose: () => ipcRenderer.invoke('app:forceClose'),
+  translationModelCache: {
+    read: (key: string): Promise<SerializedTranslationModel | null> =>
+      ipcRenderer.invoke('translationCache:read', key),
+    write: (key: string, data: SerializedTranslationModel): Promise<boolean> =>
+      ipcRenderer.invoke('translationCache:write', key, data),
+  },
 });

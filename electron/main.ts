@@ -2,6 +2,7 @@ import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
 import { parseRisString, decodeBuffer, getEmptyResultWarning } from '../src/parsers/risParser';
+import type { SerializedTranslationModel } from '../src/types/translation';
 
 let mainWindow: BrowserWindow | null = null;
 let forceQuit = false;
@@ -128,6 +129,86 @@ ipcMain.handle('app:forceClose', () => {
     mainWindow.close();
   }
 });
+
+// Fase M4 — disk cache for Bergamot translation models in userData, so
+// the ~17-22MB EN→PT model is downloaded once per machine, not once per
+// launch. The renderer can't touch the filesystem directly
+// (nodeIntegration: false), so this persists/restores the raw
+// ArrayBuffers on its behalf. Stored as one file per buffer plus a
+// manifest describing which optional parts (qualityModel/config/vocab
+// count) were present, since that varies per language model.
+function translationCacheDir(key: string): string {
+  return path.join(app.getPath('userData'), 'translation-models', key);
+}
+
+interface TranslationCacheManifest {
+  vocabCount: number;
+  hasQualityModel: boolean;
+  hasConfig: boolean;
+}
+
+function toArrayBuffer(buffer: Buffer): ArrayBuffer {
+  return buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
+}
+
+ipcMain.handle('translationCache:read', async (_event, key: string): Promise<SerializedTranslationModel | null> => {
+  const dir = translationCacheDir(key);
+  try {
+    const manifest: TranslationCacheManifest = JSON.parse(
+      await fs.promises.readFile(path.join(dir, 'manifest.json'), 'utf-8'),
+    );
+
+    const model = toArrayBuffer(await fs.promises.readFile(path.join(dir, 'model.bin')));
+    const shortlist = toArrayBuffer(await fs.promises.readFile(path.join(dir, 'shortlist.bin')));
+    const vocabs: ArrayBuffer[] = [];
+    for (let i = 0; i < manifest.vocabCount; i++) {
+      vocabs.push(toArrayBuffer(await fs.promises.readFile(path.join(dir, `vocab-${i}.bin`))));
+    }
+
+    const result: SerializedTranslationModel = { model, shortlist, vocabs };
+    if (manifest.hasQualityModel) {
+      result.qualityModel = toArrayBuffer(await fs.promises.readFile(path.join(dir, 'qualityModel.bin')));
+    }
+    if (manifest.hasConfig) {
+      result.config = JSON.parse(await fs.promises.readFile(path.join(dir, 'config.json'), 'utf-8'));
+    }
+    return result;
+  } catch {
+    // Cache miss or corrupted cache — either way, caller re-downloads.
+    return null;
+  }
+});
+
+ipcMain.handle(
+  'translationCache:write',
+  async (_event, key: string, data: SerializedTranslationModel): Promise<boolean> => {
+    const dir = translationCacheDir(key);
+    try {
+      await fs.promises.mkdir(dir, { recursive: true });
+      await fs.promises.writeFile(path.join(dir, 'model.bin'), Buffer.from(data.model));
+      await fs.promises.writeFile(path.join(dir, 'shortlist.bin'), Buffer.from(data.shortlist));
+      for (let i = 0; i < data.vocabs.length; i++) {
+        await fs.promises.writeFile(path.join(dir, `vocab-${i}.bin`), Buffer.from(data.vocabs[i]));
+      }
+      if (data.qualityModel) {
+        await fs.promises.writeFile(path.join(dir, 'qualityModel.bin'), Buffer.from(data.qualityModel));
+      }
+      if (data.config) {
+        await fs.promises.writeFile(path.join(dir, 'config.json'), JSON.stringify(data.config));
+      }
+      const manifest: TranslationCacheManifest = {
+        vocabCount: data.vocabs.length,
+        hasQualityModel: Boolean(data.qualityModel),
+        hasConfig: Boolean(data.config),
+      };
+      await fs.promises.writeFile(path.join(dir, 'manifest.json'), JSON.stringify(manifest));
+      return true;
+    } catch {
+      // Non-fatal — translation still works this session, just re-downloads next time.
+      return false;
+    }
+  },
+);
 
 app.on('window-all-closed', () => {
   app.quit();
