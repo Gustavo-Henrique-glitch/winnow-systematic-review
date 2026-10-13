@@ -17,11 +17,14 @@ export function useFilteredArticles(): {
   booleanError: string | null;
   filters: Filters;
 } {
-  // Granular selectors: each subscribes only to its own slice, so this
-  // hook doesn't re-render on unrelated store changes (e.g. `marks`,
-  // `selectedId`) — see AUDIT_REPORT.md, finding A3.
+  // Granular selectors: each subscribes only to its own slice — see
+  // AUDIT_REPORT.md, finding A3. `marks` is a necessary dependency as
+  // of Fase M3's "status de marcação" filter: whether an article is
+  // visible can now depend on its mark (e.g. hiding Excluídos), so
+  // this hook must recompute when marks change, unlike before.
   const articles = useArticleStore((s) => s.articles);
   const filters = useArticleStore((s) => s.filters);
+  const marks = useArticleStore((s) => s.marks);
   const [debouncedQuery, setDebouncedQuery] = useState(filters.query);
 
   // Debounce de 250ms para a busca booleana
@@ -48,8 +51,8 @@ export function useFilteredArticles(): {
   // Aplica todos os filtros
   const visibleArticles = useMemo(() => {
     // Se a query for inválida, mostra a lista inalterada pela query booleana
-    return filterArticles(articles, filters, ast);
-  }, [articles, filters, ast]);
+    return filterArticles(articles, filters, ast, marks);
+  }, [articles, filters, ast, marks]);
 
   return {
     visibleArticles,

@@ -9,7 +9,24 @@ import {
   generateRisExport,
   generateCsvExport,
 } from './utils/exportFormats';
-import type { ArticleStatus } from './store/useArticleStore';
+import type { ArticleStatus, Filters } from './store/useArticleStore';
+
+const baseFilters: Filters = {
+  query: '',
+  scope: 'all',
+  yearFrom: null,
+  yearTo: null,
+  excludeTerms: [],
+  studyTypes: [],
+  participantsMin: null,
+  participantsMax: null,
+  requiredTerms: [],
+  requiredTermsField: 'abstract',
+  statusFilter: { include: true, exclude: true, maybe: true, unmarked: true },
+  language: 'all',
+  sortBy: 'original',
+};
+const noMarks: Record<string, ArticleStatus> = {};
 
 describe('End-to-End Workflow with Realistic RIS File', () => {
   const fixturePath = path.resolve(__dirname, '../test-fixtures/sample.ris');
@@ -38,14 +55,9 @@ describe('End-to-End Workflow with Realistic RIS File', () => {
 
     const filtered = filterArticles(
       articles,
-      {
-        query: '"digital phenotyping" AND relapse',
-        scope: 'all',
-        yearFrom: null,
-        yearTo: null,
-        excludeTerms: [],
-      },
+      { ...baseFilters, query: '"digital phenotyping" AND relapse' },
       ast!,
+      noMarks,
     );
 
     expect(filtered).toHaveLength(1);
@@ -56,14 +68,9 @@ describe('End-to-End Workflow with Realistic RIS File', () => {
     const articles = parseRisBuffer(arrayBuffer);
     const filtered = filterArticles(
       articles,
-      {
-        query: '',
-        scope: 'all',
-        yearFrom: 2022,
-        yearTo: 2024,
-        excludeTerms: [],
-      },
+      { ...baseFilters, yearFrom: 2022, yearTo: 2024 },
       null,
+      noMarks,
     );
 
     expect(filtered.length).toBeGreaterThan(0);
@@ -78,14 +85,9 @@ describe('End-to-End Workflow with Realistic RIS File', () => {
     // Exclude "wearable"
     const filtered = filterArticles(
       articles,
-      {
-        query: '',
-        scope: 'all',
-        yearFrom: null,
-        yearTo: null,
-        excludeTerms: ['wearable'],
-      },
+      { ...baseFilters, excludeTerms: ['wearable'] },
       null,
+      noMarks,
     );
 
     for (const a of filtered) {

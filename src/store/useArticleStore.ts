@@ -1,7 +1,16 @@
 import { create } from 'zustand';
 import type { Article } from '../types/article';
+import type { StudyType } from '../parsers/studyTypeDetector';
 
 export type ArticleStatus = 'include' | 'exclude' | 'maybe' | null;
+
+/** Fase M3 — "status de marcação" advanced filter: which mark statuses are visible. */
+export type StatusFilter = {
+  include: boolean;
+  exclude: boolean;
+  maybe: boolean;
+  unmarked: boolean;
+};
 
 export type Filters = {
   query: string; // expressão booleana
@@ -9,6 +18,18 @@ export type Filters = {
   yearFrom: number | null;
   yearTo: number | null;
   excludeTerms: string[];
+
+  // Fase M3 — filtros avançados (todos em AND com os acima; cada um
+  // fica inativo em seu valor "vazio"/default, exceto statusFilter que
+  // já nasce com tudo visível).
+  studyTypes: StudyType[];
+  participantsMin: number | null;
+  participantsMax: number | null;
+  requiredTerms: string[];
+  requiredTermsField: 'title' | 'abstract' | 'keywords';
+  statusFilter: StatusFilter;
+  language: 'all' | 'en' | 'pt' | 'other';
+  sortBy: 'original' | 'title-asc' | 'title-desc' | 'year-asc' | 'year-desc';
 };
 
 /**
@@ -75,6 +96,14 @@ const initialFilters: Filters = {
   yearFrom: null,
   yearTo: null,
   excludeTerms: [],
+  studyTypes: [],
+  participantsMin: null,
+  participantsMax: null,
+  requiredTerms: [],
+  requiredTermsField: 'abstract',
+  statusFilter: { include: true, exclude: true, maybe: true, unmarked: true },
+  language: 'all',
+  sortBy: 'original',
 };
 
 const MAX_UNDO_LEVELS = 50;

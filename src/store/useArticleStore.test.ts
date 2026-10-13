@@ -58,6 +58,14 @@ describe('useArticleStore', () => {
       yearFrom: null,
       yearTo: null,
       excludeTerms: [],
+      studyTypes: [],
+      participantsMin: null,
+      participantsMax: null,
+      requiredTerms: [],
+      requiredTermsField: 'abstract',
+      statusFilter: { include: true, exclude: true, maybe: true, unmarked: true },
+      language: 'all',
+      sortBy: 'original',
     });
   });
 
