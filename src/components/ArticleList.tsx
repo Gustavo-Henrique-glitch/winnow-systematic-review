@@ -17,7 +17,7 @@ function getStatusDotColor(status: ArticleStatus) {
 }
 
 export default function ArticleList() {
-  const { marks, selectedId, setSelectedId } = useArticleStore();
+  const { marks, selectedId, setSelectedId, filters } = useArticleStore();
   const { visibleArticles } = useFilteredArticles();
   const parentRef = useRef<HTMLDivElement>(null);
 
@@ -36,6 +36,14 @@ export default function ArticleList() {
     estimateSize: () => 84,
     overscan: 5,
   });
+
+  // `filters` is replaced with a new object on every filter action (query,
+  // year range, exclude terms), so this intentionally fires on each change
+  // and scrolls the list back to the top — selecting a different article
+  // does not touch `filters` and therefore does not trigger a reset.
+  useEffect(() => {
+    virtualizer.scrollToOffset(0);
+  }, [filters, virtualizer]);
 
   if (visibleArticles.length === 0) {
     return (
