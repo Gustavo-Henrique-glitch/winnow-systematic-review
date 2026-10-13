@@ -1,7 +1,17 @@
 import { useState } from 'react';
-import { RotateCcw } from 'lucide-react';
-import { useArticleStore, type Filters } from '../store/useArticleStore';
+import { RotateCcw, ChevronDown, ChevronRight } from 'lucide-react';
+import { useArticleStore, type Filters, type StatusFilter } from '../store/useArticleStore';
 import { useFilteredArticlesContext } from '../context/FilteredArticlesContext';
+import { STUDY_TYPE_LABELS, type StudyType } from '../parsers/studyTypeDetector';
+
+const STUDY_TYPE_OPTIONS = Object.entries(STUDY_TYPE_LABELS) as [StudyType, string][];
+
+const STATUS_FILTER_OPTIONS: { key: keyof StatusFilter; label: string; dotClassName: string }[] = [
+  { key: 'include', label: 'Incluídos', dotClassName: 'bg-[#16A34A]' },
+  { key: 'exclude', label: 'Excluídos', dotClassName: 'bg-[#DC2626]' },
+  { key: 'maybe', label: 'Talvez', dotClassName: 'bg-[#CA8A04]' },
+  { key: 'unmarked', label: 'Não marcados', dotClassName: 'bg-[#D4D4D4]' },
+];
 
 export default function FilterSidebar() {
   const filters = useArticleStore((s) => s.filters);
@@ -9,6 +19,8 @@ export default function FilterSidebar() {
   const resetFilters = useArticleStore((s) => s.resetFilters);
   const { booleanError } = useFilteredArticlesContext();
   const [excludeInput, setExcludeInput] = useState('');
+  const [requiredInput, setRequiredInput] = useState('');
+  const [advancedOpen, setAdvancedOpen] = useState(false);
 
   const handleAddExcludeTerm = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -26,6 +38,37 @@ export default function FilterSidebar() {
       'excludeTerms',
       filters.excludeTerms.filter((t) => t !== termToRemove),
     );
+  };
+
+  const handleAddRequiredTerm = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const trimmed = requiredInput.trim();
+      if (trimmed && !filters.requiredTerms.includes(trimmed)) {
+        setFilter('requiredTerms', [...filters.requiredTerms, trimmed]);
+        setRequiredInput('');
+      }
+    }
+  };
+
+  const handleRemoveRequiredTerm = (termToRemove: string) => {
+    setFilter(
+      'requiredTerms',
+      filters.requiredTerms.filter((t) => t !== termToRemove),
+    );
+  };
+
+  const toggleStudyType = (type: StudyType) => {
+    setFilter(
+      'studyTypes',
+      filters.studyTypes.includes(type)
+        ? filters.studyTypes.filter((t) => t !== type)
+        : [...filters.studyTypes, type],
+    );
+  };
+
+  const toggleStatusFilter = (key: keyof StatusFilter) => {
+    setFilter('statusFilter', { ...filters.statusFilter, [key]: !filters.statusFilter[key] });
   };
 
   return (
@@ -146,6 +189,196 @@ export default function FilterSidebar() {
                   </button>
                 </span>
               ))}
+            </div>
+          )}
+        </div>
+
+        {/* Fase M3 — Filtros avançados (colapsável) */}
+        <div className="border border-[#E5E5E5] rounded-[6px] bg-white">
+          <button
+            type="button"
+            onClick={() => setAdvancedOpen((v) => !v)}
+            aria-expanded={advancedOpen}
+            aria-controls="advanced-filters-panel"
+            className="w-full flex items-center justify-between px-3 py-2.5 text-[13px] font-semibold text-[#171717] cursor-pointer"
+          >
+            <span>Filtros avançados</span>
+            {advancedOpen ? (
+              <ChevronDown className="w-4 h-4 text-[#525252]" />
+            ) : (
+              <ChevronRight className="w-4 h-4 text-[#525252]" />
+            )}
+          </button>
+
+          {advancedOpen && (
+            <div id="advanced-filters-panel" className="px-3 pb-3.5 pt-0.5 space-y-5 border-t border-[#E5E5E5]">
+              {/* a) Tipo de estudo */}
+              <div>
+                <label className="block text-[12px] font-semibold text-[#171717] mt-3 mb-1.5">
+                  Tipo de estudo
+                </label>
+                <div className="space-y-1">
+                  {STUDY_TYPE_OPTIONS.map(([value, label]) => (
+                    <label
+                      key={value}
+                      className="flex items-center gap-2 text-[12px] text-[#171717] cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={filters.studyTypes.includes(value)}
+                        onChange={() => toggleStudyType(value)}
+                        className="accent-[#171717]"
+                      />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* b) N de participantes */}
+              <div>
+                <label className="block text-[12px] font-semibold text-[#171717] mb-1.5">
+                  N de participantes
+                </label>
+                <p className="text-[11px] text-[#A3A3A3] mb-1.5 leading-snug">
+                  Detectado por heurística no resumo. Sem N detectado, o artigo
+                  passa normalmente.
+                </p>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min={0}
+                    placeholder="Mínimo"
+                    value={filters.participantsMin ?? ''}
+                    onChange={(e) =>
+                      setFilter(
+                        'participantsMin',
+                        e.target.value ? parseInt(e.target.value, 10) : null,
+                      )
+                    }
+                    className="w-full py-2 px-2.5 text-[12px] bg-white border border-[#E5E5E5] rounded-[6px] text-[#171717] placeholder-[#A3A3A3] focus:outline-none focus:border-[#171717]"
+                  />
+                  <span className="text-[12px] text-[#A3A3A3]">—</span>
+                  <input
+                    type="number"
+                    min={0}
+                    placeholder="Máximo"
+                    value={filters.participantsMax ?? ''}
+                    onChange={(e) =>
+                      setFilter(
+                        'participantsMax',
+                        e.target.value ? parseInt(e.target.value, 10) : null,
+                      )
+                    }
+                    className="w-full py-2 px-2.5 text-[12px] bg-white border border-[#E5E5E5] rounded-[6px] text-[#171717] placeholder-[#A3A3A3] focus:outline-none focus:border-[#171717]"
+                  />
+                </div>
+              </div>
+
+              {/* c) Termos obrigatórios (whitelist) */}
+              <div>
+                <label className="block text-[12px] font-semibold text-[#171717] mb-1.5">
+                  Tem que conter um destes termos
+                </label>
+                <select
+                  value={filters.requiredTermsField}
+                  onChange={(e) =>
+                    setFilter('requiredTermsField', e.target.value as Filters['requiredTermsField'])
+                  }
+                  className="w-full py-2 px-2.5 text-[12px] bg-white border border-[#E5E5E5] rounded-[6px] text-[#171717] mb-1.5 focus:outline-none focus:border-[#171717]"
+                >
+                  <option value="title">No título</option>
+                  <option value="abstract">No resumo (abstract)</option>
+                  <option value="keywords">Nas palavras-chave</option>
+                </select>
+                <input
+                  type="text"
+                  value={requiredInput}
+                  onChange={(e) => setRequiredInput(e.target.value)}
+                  onKeyDown={handleAddRequiredTerm}
+                  placeholder="Digite e pressione Enter..."
+                  className="w-full py-2 px-2.5 text-[12px] bg-white border border-[#E5E5E5] rounded-[6px] text-[#171717] placeholder-[#A3A3A3] focus:outline-none focus:border-[#171717]"
+                />
+                {filters.requiredTerms.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    {filters.requiredTerms.map((term) => (
+                      <span
+                        key={term}
+                        className="inline-flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded-[4px] bg-white border border-[#171717] text-[#171717]"
+                      >
+                        <span>{term}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveRequiredTerm(term)}
+                          className="hover:opacity-75 focus:outline-none cursor-pointer text-[12px] leading-none"
+                          title={`Remover "${term}"`}
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* d) Status de marcação */}
+              <div>
+                <label className="block text-[12px] font-semibold text-[#171717] mb-1.5">
+                  Status de marcação
+                </label>
+                <div className="space-y-1">
+                  {STATUS_FILTER_OPTIONS.map(({ key, label, dotClassName }) => (
+                    <label
+                      key={key}
+                      className="flex items-center gap-2 text-[12px] text-[#171717] cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={filters.statusFilter[key]}
+                        onChange={() => toggleStatusFilter(key)}
+                        className="accent-[#171717]"
+                      />
+                      <span className={`w-2 h-2 rounded-full shrink-0 ${dotClassName}`} />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* e) Idioma do abstract */}
+              <div>
+                <label className="block text-[12px] font-semibold text-[#171717] mb-1.5">
+                  Idioma do resumo
+                </label>
+                <select
+                  value={filters.language}
+                  onChange={(e) => setFilter('language', e.target.value as Filters['language'])}
+                  className="w-full py-2 px-2.5 text-[12px] bg-white border border-[#E5E5E5] rounded-[6px] text-[#171717] focus:outline-none focus:border-[#171717]"
+                >
+                  <option value="all">Todos</option>
+                  <option value="en">Inglês</option>
+                  <option value="pt">Português</option>
+                  <option value="other">Outro</option>
+                </select>
+              </div>
+
+              {/* f) Ordenação */}
+              <div>
+                <label className="block text-[12px] font-semibold text-[#171717] mb-1.5">
+                  Ordenar por
+                </label>
+                <select
+                  value={filters.sortBy}
+                  onChange={(e) => setFilter('sortBy', e.target.value as Filters['sortBy'])}
+                  className="w-full py-2 px-2.5 text-[12px] bg-white border border-[#E5E5E5] rounded-[6px] text-[#171717] focus:outline-none focus:border-[#171717]"
+                >
+                  <option value="original">Ordem original do arquivo</option>
+                  <option value="title-asc">Título A-Z</option>
+                  <option value="title-desc">Título Z-A</option>
+                  <option value="year-asc">Ano crescente</option>
+                  <option value="year-desc">Ano decrescente</option>
+                </select>
+              </div>
             </div>
           )}
         </div>
