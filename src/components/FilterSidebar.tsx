@@ -43,9 +43,14 @@ export default function FilterSidebar() {
             placeholder='Ex: "machine learning" AND relapse'
             className="w-full py-[10px] px-3 text-[13px] bg-white border border-[#E5E5E5] rounded-[6px] text-[#171717] placeholder-[#A3A3A3] focus:outline-none focus:border-[#171717]"
           />
-          {booleanError && (
+          {booleanError ? (
             <p className="text-[12px] text-[#DC2626] mt-1 leading-tight">
               {booleanError}
+            </p>
+          ) : (
+            <p className="text-[12px] text-[#A3A3A3] mt-1 leading-tight">
+              Use AND, OR, NOT, parênteses e aspas para frase exata. Ex:
+              schizophrenia AND (wearable OR smartphone) NOT "case report"
             </p>
           )}
 
