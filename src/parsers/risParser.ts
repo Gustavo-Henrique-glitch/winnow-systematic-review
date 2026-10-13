@@ -61,7 +61,10 @@ interface RisField {
 /**
  * Parses raw lines of a single RIS record into structured tag-value pairs.
  * Handles continuation lines (lines not matching "XX  - " pattern
- * belong to the previous field).
+ * belong to the previous field). A blank continuation line is treated as
+ * a paragraph separator (common in structured abstracts, e.g.
+ * Background/Methods/Results/Conclusions) and preserved as "\n" instead
+ * of being collapsed into a single space like non-blank continuations.
  */
 function parseRecordLines(lines: string[]): RisField[] {
   const fields: RisField[] = [];
@@ -71,8 +74,18 @@ function parseRecordLines(lines: string[]): RisField[] {
     if (match) {
       fields.push({ tag: match[1], value: match[2] });
     } else if (fields.length > 0) {
-      // Continuation line — append to previous field
-      fields[fields.length - 1].value += ' ' + line.trim();
+      const field = fields[fields.length - 1];
+      const trimmed = line.trim();
+      if (trimmed === '') {
+        // Paragraph separator — preserve the break instead of joining with
+        // a space. Collapse repeated blank lines into a single break.
+        if (!field.value.endsWith('\n')) {
+          field.value += '\n';
+        }
+      } else {
+        const needsSpace = field.value !== '' && !field.value.endsWith('\n');
+        field.value += (needsSpace ? ' ' : '') + trimmed;
+      }
     }
   }
 

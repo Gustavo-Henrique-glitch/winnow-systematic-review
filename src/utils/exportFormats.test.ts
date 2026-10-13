@@ -5,6 +5,7 @@ import {
   generateRisExport,
   generateCsvExport,
 } from './exportFormats';
+import { parseRisString } from '../parsers/risParser';
 import type { Article } from '../types/article';
 import type { ArticleStatus } from '../store/useArticleStore';
 
@@ -91,6 +92,29 @@ describe('exportFormats', () => {
       expect(ris).toContain('KW  - kw1\r\n');
       expect(ris).toContain('KW  - kw2\r\n');
       expect(ris).toContain('ER  - \r\n\r\n');
+    });
+
+    it('round-trips a multi-paragraph abstract through export and re-import (A2)', () => {
+      const article: Article = {
+        id: '1',
+        title: 'Structured Abstract Paper',
+        abstract: 'Background: context here.\nMethods: what we did.\nResults: what we found.',
+        authors: [],
+        year: 2024,
+        doi: '',
+        journal: '',
+        keywords: [],
+        rawRecord: '',
+      };
+      const items = [{ article, status: 'include' as const }];
+      const ris = generateRisExport(items);
+
+      // No raw "\n" written inside what should be the AB field's own line.
+      expect(ris).not.toMatch(/AB {2}- [^\r\n]*\n[^\r]/);
+
+      const reimported = parseRisString(ris);
+      expect(reimported).toHaveLength(1);
+      expect(reimported[0].abstract).toBe(article.abstract);
     });
   });
 

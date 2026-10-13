@@ -383,6 +383,47 @@ ER  - `;
   });
 });
 
+describe('Abstract paragraph preservation (A2)', () => {
+  it('preserves paragraph breaks across blank continuation lines in a structured abstract', () => {
+    const ris = [
+      'TY  - JOUR',
+      'TI  - Structured Abstract Test',
+      'AB  - Background: Relapse prediction in schizophrenia is an open problem.',
+      '',
+      'Methods: We reviewed studies using wearable sensors and smartphones.',
+      'This line wraps the same paragraph as the one above.',
+      '',
+      'Results: Machine learning models achieved moderate accuracy.',
+      '',
+      'Conclusions: Passive sensing shows promise but needs validation.',
+      'ER  - ',
+    ].join('\n');
+
+    const articles = parseRisString(ris);
+    expect(articles).toHaveLength(1);
+    const { abstract } = articles[0];
+
+    const paragraphs = abstract.split('\n');
+    expect(paragraphs).toHaveLength(4);
+    expect(paragraphs[0]).toBe('Background: Relapse prediction in schizophrenia is an open problem.');
+    expect(paragraphs[1]).toBe(
+      'Methods: We reviewed studies using wearable sensors and smartphones. This line wraps the same paragraph as the one above.',
+    );
+    expect(paragraphs[2]).toBe('Results: Machine learning models achieved moderate accuracy.');
+    expect(paragraphs[3]).toBe('Conclusions: Passive sensing shows promise but needs validation.');
+    // No stray leading spaces at the start of a new paragraph.
+    for (const p of paragraphs) {
+      expect(p.startsWith(' ')).toBe(false);
+    }
+  });
+
+  it('still joins plain (non-blank) continuation lines with a single space', () => {
+    const ris = `TY  - JOUR\nTI  - Plain Continuation\nAB  - First part of the sentence\ncontinues here without a blank line.\nER  - `;
+    const articles = parseRisString(ris);
+    expect(articles[0].abstract).toBe('First part of the sentence continues here without a blank line.');
+  });
+});
+
 describe('Tag separator variants (A1)', () => {
   it('parses the standard Rayyan 2-space format ("TI  - value")', () => {
     const ris = `TY  - JOUR\nTI  - Rayyan Format Title\nPY  - 2024\nER  - `;

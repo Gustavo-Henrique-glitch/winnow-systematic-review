@@ -56,7 +56,16 @@ export function generateRisExport(
       ris += `PY  - ${article.year}${crlf}`;
     }
     if (article.abstract) {
-      ris += `AB  - ${article.abstract}${crlf}`;
+      // Abstracts may contain internal "\n" paragraph breaks (see
+      // risParser's paragraph preservation). Re-emit each paragraph as a
+      // blank-line-separated RIS continuation so a re-import reconstructs
+      // the same paragraphs, instead of writing a raw "\n" inside what
+      // RIS readers expect to be a single physical line.
+      const paragraphs = article.abstract.split('\n');
+      ris += `AB  - ${paragraphs[0]}${crlf}`;
+      for (let i = 1; i < paragraphs.length; i++) {
+        ris += `${crlf}${paragraphs[i]}${crlf}`;
+      }
     }
     if (article.journal) {
       ris += `JO  - ${article.journal}${crlf}`;
