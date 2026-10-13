@@ -160,6 +160,64 @@ describe('useArticleStore', () => {
     expect(state.filters.query).toBe('');
   });
 
+  it('markArticlesBulk marks many articles as one undoable step (M2)', () => {
+    useArticleStore.getState().setArticles(articleList, 'test.ris');
+
+    useArticleStore.getState().markArticlesBulk(['art-1', 'art-2', 'art-3'], 'include');
+    let state = useArticleStore.getState();
+    expect(state.marks['art-1']).toBe('include');
+    expect(state.marks['art-2']).toBe('include');
+    expect(state.marks['art-3']).toBe('include');
+    expect(state.undoStack).toHaveLength(1); // one entry, not three
+
+    // A single undo reverts the whole batch atomically.
+    useArticleStore.getState().undo();
+    state = useArticleStore.getState();
+    expect(state.marks['art-1']).toBeNull();
+    expect(state.marks['art-2']).toBeNull();
+    expect(state.marks['art-3']).toBeNull();
+    expect(state.undoStack).toHaveLength(0);
+  });
+
+  it('markArticlesBulk restores each article to its own prior status on undo (M2)', () => {
+    useArticleStore.getState().setArticles(articleList, 'test.ris');
+    useArticleStore.getState().markArticle('art-1', 'exclude', articleList);
+    useArticleStore.getState().markArticle('art-2', 'maybe', articleList);
+    // art-3 stays unmarked
+
+    useArticleStore.getState().markArticlesBulk(['art-1', 'art-2', 'art-3'], 'include');
+    let state = useArticleStore.getState();
+    expect(state.marks['art-1']).toBe('include');
+    expect(state.marks['art-2']).toBe('include');
+    expect(state.marks['art-3']).toBe('include');
+
+    useArticleStore.getState().undo();
+    state = useArticleStore.getState();
+    expect(state.marks['art-1']).toBe('exclude'); // back to its own prior status
+    expect(state.marks['art-2']).toBe('maybe');
+    expect(state.marks['art-3']).toBeNull();
+  });
+
+  it('markArticlesBulk skips articles already at the target status, no-ops if none change (M2)', () => {
+    useArticleStore.getState().setArticles(articleList, 'test.ris');
+    useArticleStore.getState().markArticle('art-1', 'include', articleList);
+
+    // art-1 already 'include' — only art-2 should actually change.
+    useArticleStore.getState().markArticlesBulk(['art-1', 'art-2'], 'include');
+    let state = useArticleStore.getState();
+    expect(state.undoStack).toHaveLength(2); // the earlier single mark + this bulk one
+
+    const lastEntry = state.undoStack[state.undoStack.length - 1];
+    expect(lastEntry.changes).toHaveLength(1);
+    expect(lastEntry.changes[0].articleId).toBe('art-2');
+
+    // Re-applying the same bulk action with nothing left to change is a no-op.
+    const stackLengthBefore = useArticleStore.getState().undoStack.length;
+    useArticleStore.getState().markArticlesBulk(['art-1', 'art-2'], 'include');
+    state = useArticleStore.getState();
+    expect(state.undoStack).toHaveLength(stackLengthBefore);
+  });
+
   it('selectMarkedCount counts only non-null marks (M1c)', () => {
     useArticleStore.getState().setArticles(articleList, 'test.ris');
     expect(selectMarkedCount(useArticleStore.getState())).toBe(0);

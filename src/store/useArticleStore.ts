@@ -12,22 +12,25 @@ export type Filters = {
 };
 
 /**
+ * One undo step. `changes` holds every article whose mark actually
+ * changed as part of this step — a single-article action (keyboard
+ * shortcut, detail panel button) produces a one-element array; a bulk
+ * action (Fase M2 — "Incluir visíveis", "Desmarcar TODOS", etc.)
+ * produces one entry per affected article, but they all live in the
+ * same HistoryEntry so a single undo() call reverts the whole batch
+ * atomically, not article-by-article.
+ *
  * Note: there's no `previousSelectedId` field here. An earlier version
- * captured it, but every real call site marks the article that's
- * currently selected (markArticle(selectedId, ...) or
- * markArticle(article.id, ...) where article === the selected one), so
- * it was always identical to `articleId` and never actually restored a
- * different selection on undo — dead weight (see AUDIT_REPORT.md,
- * finding M4). undo() intentionally focuses `articleId` itself (the
- * article whose status just got reverted) rather than "wherever the
- * selection was before marking", which reads better for triage: you
- * see what you just undid. If a future bulk-mark action (Fase M2) ever
- * marks articles other than the selected one, this type needs a batch
- * shape anyway, not just this field back.
+ * captured it, but every single-article call site marks the article
+ * that's currently selected, so it was always identical to the
+ * article's own id and never actually restored a different selection
+ * on undo — dead weight (see AUDIT_REPORT.md, finding M4). undo()
+ * intentionally focuses the first changed article instead of "wherever
+ * the selection was before marking", which reads better for triage:
+ * you see what you just undid.
  */
 export interface HistoryEntry {
-  articleId: string;
-  previousStatus: ArticleStatus;
+  changes: { articleId: string; previousStatus: ArticleStatus }[];
   newStatus: ArticleStatus;
 }
 
@@ -58,6 +61,8 @@ export type ArticleStore = {
   resetFilters: () => void;
   setMark: (id: string, status: ArticleStatus) => void;
   markArticle: (id: string, status: ArticleStatus, visibleArticles?: Article[]) => void;
+  /** Fase M2 — mark many articles at once as a single undoable step. */
+  markArticlesBulk: (ids: string[], status: ArticleStatus) => void;
   undo: () => void;
   navigateArticle: (direction: 'prev' | 'next', visibleArticles: Article[]) => void;
   setHasUnsavedMarks: (val: boolean) => void;
@@ -73,6 +78,35 @@ const initialFilters: Filters = {
 };
 
 const MAX_UNDO_LEVELS = 50;
+
+/**
+ * Builds the HistoryEntry for marking `ids` as `status`, skipping any
+ * article already at that status (so re-applying the same bulk action
+ * twice doesn't record a no-op history step). Returns null when nothing
+ * would actually change.
+ */
+function buildHistoryEntry(
+  marks: Record<string, ArticleStatus>,
+  ids: string[],
+  status: ArticleStatus,
+): HistoryEntry | null {
+  const changes: HistoryEntry['changes'] = [];
+  for (const id of ids) {
+    const previousStatus = marks[id] ?? null;
+    if (previousStatus !== status) {
+      changes.push({ articleId: id, previousStatus });
+    }
+  }
+  return changes.length > 0 ? { changes, newStatus: status } : null;
+}
+
+function pushUndo(stack: HistoryEntry[], entry: HistoryEntry): HistoryEntry[] {
+  const next = [...stack, entry];
+  if (next.length > MAX_UNDO_LEVELS) {
+    next.shift();
+  }
+  return next;
+}
 
 export const useArticleStore = create<ArticleStore>((set) => ({
   articles: [],
@@ -116,25 +150,11 @@ export const useArticleStore = create<ArticleStore>((set) => ({
 
   markArticle: (id, status, visibleArticles) =>
     set((state) => {
-      const prevStatus = state.marks[id] ?? null;
+      const entry = buildHistoryEntry(state.marks, [id], status);
+      if (!entry) return state;
 
-      // Se o status for o mesmo, não precisa alterar
-      if (prevStatus === status) {
-        return state;
-      }
-
-      const historyEntry: HistoryEntry = {
-        articleId: id,
-        previousStatus: prevStatus,
-        newStatus: status,
-      };
-
-      const newUndoStack = [...state.undoStack, historyEntry];
-      if (newUndoStack.length > MAX_UNDO_LEVELS) {
-        newUndoStack.shift();
-      }
-
-      // Calcula próximo artigo na lista visível
+      // Calcula próximo artigo na lista visível (avança após marcar —
+      // só faz sentido para uma ação de artigo único, não em massa).
       let nextSelectedId = state.selectedId;
       if (visibleArticles && visibleArticles.length > 0) {
         const currentIndex = visibleArticles.findIndex((a) => a.id === id);
@@ -144,13 +164,27 @@ export const useArticleStore = create<ArticleStore>((set) => ({
       }
 
       return {
-        marks: {
-          ...state.marks,
-          [id]: status,
-        },
-        undoStack: newUndoStack,
+        marks: { ...state.marks, [id]: status },
+        undoStack: pushUndo(state.undoStack, entry),
         hasUnsavedMarks: true,
         selectedId: nextSelectedId,
+      };
+    }),
+
+  markArticlesBulk: (ids, status) =>
+    set((state) => {
+      const entry = buildHistoryEntry(state.marks, ids, status);
+      if (!entry) return state;
+
+      const newMarks = { ...state.marks };
+      for (const change of entry.changes) {
+        newMarks[change.articleId] = status;
+      }
+
+      return {
+        marks: newMarks,
+        undoStack: pushUndo(state.undoStack, entry),
+        hasUnsavedMarks: true,
       };
     }),
 
@@ -161,14 +195,21 @@ export const useArticleStore = create<ArticleStore>((set) => ({
       const newUndoStack = [...state.undoStack];
       const lastEntry = newUndoStack.pop()!;
 
+      const newMarks = { ...state.marks };
+      for (const change of lastEntry.changes) {
+        newMarks[change.articleId] = change.previousStatus;
+      }
+
+      // Foca o primeiro artigo afetado — para uma ação de artigo único
+      // é o próprio artigo desfeito; para um lote, dá alguma orientação
+      // em vez de deixar a seleção em um artigo arbitrário.
+      const focusId = lastEntry.changes[0]?.articleId ?? state.selectedId;
+
       return {
-        marks: {
-          ...state.marks,
-          [lastEntry.articleId]: lastEntry.previousStatus,
-        },
+        marks: newMarks,
         undoStack: newUndoStack,
         hasUnsavedMarks: true,
-        selectedId: lastEntry.articleId,
+        selectedId: focusId,
       };
     }),
 
