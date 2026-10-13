@@ -11,11 +11,24 @@ export type Filters = {
   excludeTerms: string[];
 };
 
+/**
+ * Note: there's no `previousSelectedId` field here. An earlier version
+ * captured it, but every real call site marks the article that's
+ * currently selected (markArticle(selectedId, ...) or
+ * markArticle(article.id, ...) where article === the selected one), so
+ * it was always identical to `articleId` and never actually restored a
+ * different selection on undo — dead weight (see AUDIT_REPORT.md,
+ * finding M4). undo() intentionally focuses `articleId` itself (the
+ * article whose status just got reverted) rather than "wherever the
+ * selection was before marking", which reads better for triage: you
+ * see what you just undid. If a future bulk-mark action (Fase M2) ever
+ * marks articles other than the selected one, this type needs a batch
+ * shape anyway, not just this field back.
+ */
 export interface HistoryEntry {
   articleId: string;
   previousStatus: ArticleStatus;
   newStatus: ArticleStatus;
-  previousSelectedId: string | null;
 }
 
 export type ArticleStore = {
@@ -114,7 +127,6 @@ export const useArticleStore = create<ArticleStore>((set) => ({
         articleId: id,
         previousStatus: prevStatus,
         newStatus: status,
-        previousSelectedId: state.selectedId,
       };
 
       const newUndoStack = [...state.undoStack, historyEntry];
