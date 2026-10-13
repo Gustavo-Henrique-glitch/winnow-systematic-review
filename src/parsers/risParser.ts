@@ -137,19 +137,34 @@ function getAll(fields: RisField[], tags: string[]): string[] {
   return result;
 }
 
+// Matches a plausible publication year (1900-2099) anywhere in a string,
+// as a fallback for free-text dates where the year isn't the leading
+// token (e.g. "Jan 2024", "15 Jan 2024").
+const YEAR_TOKEN_PATTERN = /\b(?:19|20)\d{2}\b/;
+
 /**
  * Extracts a 4-digit year from various RIS year formats.
- * Handles: "2024", "2024/01/15", "2024/01//", etc.
+ * Handles: "2024", "2024/01/15", "2024/01//", "2024 Jan 15" (year-first,
+ * RIS's own date convention — matched directly), and "Jan 2024" /
+ * "15 Jan 2024" (month-first free text — matched via fallback token
+ * search so a genuinely undetectable year still returns null rather
+ * than silently matching an unrelated 4-digit number).
  */
 function extractYear(fields: RisField[]): number | null {
   const yearTags = ['PY', 'Y1', 'DA', 'Y2'];
   for (const tag of yearTags) {
     const field = fields.find((f) => f.tag === tag && f.value.trim() !== '');
-    if (field) {
-      const match = /^(\d{4})/.exec(field.value.trim());
-      if (match) {
-        return parseInt(match[1], 10);
-      }
+    if (!field) continue;
+    const value = field.value.trim();
+
+    const leading = /^(\d{4})/.exec(value);
+    if (leading) {
+      return parseInt(leading[1], 10);
+    }
+
+    const token = YEAR_TOKEN_PATTERN.exec(value);
+    if (token) {
+      return parseInt(token[0], 10);
     }
   }
   return null;

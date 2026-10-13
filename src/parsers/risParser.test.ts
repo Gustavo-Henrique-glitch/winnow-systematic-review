@@ -147,6 +147,24 @@ ER  - `;
     expect(articles[0].year).toBeNull();
   });
 
+  it('extracts year from month-first free text "Jan 2024" (M3-audit)', () => {
+    const ris = `TY  - JOUR\nTI  - Month First\nPY  - Jan 2024\nER  - `;
+    const articles = parseRisString(ris);
+    expect(articles[0].year).toBe(2024);
+  });
+
+  it('extracts year from "15 Jan 2024" (day-month-year free text) (M3-audit)', () => {
+    const ris = `TY  - JOUR\nTI  - Day Month Year\nPY  - 15 Jan 2024\nER  - `;
+    const articles = parseRisString(ris);
+    expect(articles[0].year).toBe(2024);
+  });
+
+  it('still extracts year from "2024 Jan 15" (year-first free text) (M3-audit)', () => {
+    const ris = `TY  - JOUR\nTI  - Year Month Day\nPY  - 2024 Jan 15\nER  - `;
+    const articles = parseRisString(ris);
+    expect(articles[0].year).toBe(2024);
+  });
+
   it('extracts DOI from DO tag', () => {
     const ris = `TY  - JOUR
 TI  - DOI Test

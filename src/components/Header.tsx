@@ -76,17 +76,20 @@ export default function Header() {
   };
 
   // Contadores em tempo real (Fase 7)
-  const { total, included, excluded, maybe, unmarked, visible } = useMemo(() => {
+  const { total, included, excluded, maybe, unmarked, visible, noYear } = useMemo(() => {
     const totalCount = articles.length;
     let inc = 0;
     let exc = 0;
     let may = 0;
+    let withoutYear = 0;
 
     for (const a of articles) {
       const status = marks[a.id];
       if (status === 'include') inc++;
       else if (status === 'exclude') exc++;
       else if (status === 'maybe') may++;
+
+      if (a.year === null) withoutYear++;
     }
 
     const un = totalCount - (inc + exc + may);
@@ -99,6 +102,7 @@ export default function Header() {
       maybe: may,
       unmarked: un,
       visible: vis,
+      noYear: withoutYear,
     };
   }, [articles, marks, visibleArticles]);
 
@@ -178,6 +182,17 @@ export default function Header() {
           </span>
           <span className="text-[#A3A3A3]">·</span>
           <span>Visíveis: <strong className="font-medium text-[#171717]">{visible}</strong></span>
+          {noYear > 0 && (
+            <>
+              <span className="text-[#A3A3A3]">·</span>
+              <span
+                className="text-[#A3A3A3]"
+                title="Artigos cujo ano de publicação não pôde ser identificado no .ris — eles não são afetados pelo filtro de Ano de Publicação"
+              >
+                {noYear} sem ano detectado
+              </span>
+            </>
+          )}
         </div>
 
         <div className="flex items-center gap-2.5">
