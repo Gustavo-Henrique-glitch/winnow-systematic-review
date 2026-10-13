@@ -1,7 +1,7 @@
 import { useRef, useEffect } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useArticleStore, type ArticleStatus } from '../store/useArticleStore';
-import { useFilteredArticles } from '../hooks/useFilteredArticles';
+import { useFilteredArticlesContext } from '../context/FilteredArticlesContext';
 
 function getStatusDotColor(status: ArticleStatus) {
   switch (status) {
@@ -17,8 +17,10 @@ function getStatusDotColor(status: ArticleStatus) {
 }
 
 export default function ArticleList() {
-  const { marks, selectedId, setSelectedId, filters } = useArticleStore();
-  const { visibleArticles } = useFilteredArticles();
+  const marks = useArticleStore((s) => s.marks);
+  const selectedId = useArticleStore((s) => s.selectedId);
+  const setSelectedId = useArticleStore((s) => s.setSelectedId);
+  const { visibleArticles, filters } = useFilteredArticlesContext();
   const parentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

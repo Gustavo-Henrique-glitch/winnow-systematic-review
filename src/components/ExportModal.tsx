@@ -15,7 +15,9 @@ interface ExportModalProps {
 }
 
 export default function ExportModal({ isOpen, onClose, onSuccess }: ExportModalProps) {
-  const { articles, marks, sourceFileName } = useArticleStore();
+  const articles = useArticleStore((s) => s.articles);
+  const marks = useArticleStore((s) => s.marks);
+  const sourceFileName = useArticleStore((s) => s.sourceFileName);
 
   const [format, setFormat] = useState<ExportFormat>('ris');
   const [scope, setScope] = useState<ExportScope>('includeOnly');

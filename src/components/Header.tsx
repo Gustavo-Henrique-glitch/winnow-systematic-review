@@ -1,21 +1,19 @@
 import { useState, useMemo } from 'react';
 import { Upload, Download, Eraser } from 'lucide-react';
 import { useArticleStore } from '../store/useArticleStore';
-import { useFilteredArticles } from '../hooks/useFilteredArticles';
+import { useFilteredArticlesContext } from '../context/FilteredArticlesContext';
 import ExportModal from './ExportModal';
 import UnsavedWorkModal from './UnsavedWorkModal';
 
 export default function Header() {
-  const {
-    articles,
-    marks,
-    hasUnsavedMarks,
-    setHasUnsavedMarks,
-    setArticles,
-    sourceFileName,
-    clearAll,
-  } = useArticleStore();
-  const { visibleArticles } = useFilteredArticles();
+  const articles = useArticleStore((s) => s.articles);
+  const marks = useArticleStore((s) => s.marks);
+  const hasUnsavedMarks = useArticleStore((s) => s.hasUnsavedMarks);
+  const setHasUnsavedMarks = useArticleStore((s) => s.setHasUnsavedMarks);
+  const setArticles = useArticleStore((s) => s.setArticles);
+  const sourceFileName = useArticleStore((s) => s.sourceFileName);
+  const clearAll = useArticleStore((s) => s.clearAll);
+  const { visibleArticles } = useFilteredArticlesContext();
 
   const [toast, setToast] = useState<string | null>(null);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);

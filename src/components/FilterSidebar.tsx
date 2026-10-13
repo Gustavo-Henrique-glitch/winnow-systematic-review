@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { useArticleStore, type Filters } from '../store/useArticleStore';
-import { useFilteredArticles } from '../hooks/useFilteredArticles';
+import { useFilteredArticlesContext } from '../context/FilteredArticlesContext';
 
 export default function FilterSidebar() {
-  const { filters, setFilter, resetFilters } = useArticleStore();
-  const { booleanError } = useFilteredArticles();
+  const filters = useArticleStore((s) => s.filters);
+  const setFilter = useArticleStore((s) => s.setFilter);
+  const resetFilters = useArticleStore((s) => s.resetFilters);
+  const { booleanError } = useFilteredArticlesContext();
   const [excludeInput, setExcludeInput] = useState('');
 
   const handleAddExcludeTerm = (e: React.KeyboardEvent<HTMLInputElement>) => {

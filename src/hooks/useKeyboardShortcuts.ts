@@ -3,7 +3,10 @@ import { useArticleStore } from '../store/useArticleStore';
 import type { Article } from '../types/article';
 
 export function useKeyboardShortcuts(visibleArticles: Article[]) {
-  const { selectedId, markArticle, undo, navigateArticle } = useArticleStore();
+  const selectedId = useArticleStore((s) => s.selectedId);
+  const markArticle = useArticleStore((s) => s.markArticle);
+  const undo = useArticleStore((s) => s.undo);
+  const navigateArticle = useArticleStore((s) => s.navigateArticle);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

@@ -6,12 +6,22 @@ import ArticleDetail from './components/ArticleDetail';
 import ExportModal from './components/ExportModal';
 import UnsavedWorkModal from './components/UnsavedWorkModal';
 import { useArticleStore } from './store/useArticleStore';
-import { useFilteredArticles } from './hooks/useFilteredArticles';
+import { FilteredArticlesProvider, useFilteredArticlesContext } from './context/FilteredArticlesContext';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 
 export default function App() {
-  const { marks, hasUnsavedMarks, setHasUnsavedMarks } = useArticleStore();
-  const { visibleArticles } = useFilteredArticles();
+  return (
+    <FilteredArticlesProvider>
+      <AppContent />
+    </FilteredArticlesProvider>
+  );
+}
+
+function AppContent() {
+  const marks = useArticleStore((s) => s.marks);
+  const hasUnsavedMarks = useArticleStore((s) => s.hasUnsavedMarks);
+  const setHasUnsavedMarks = useArticleStore((s) => s.setHasUnsavedMarks);
+  const { visibleArticles } = useFilteredArticlesContext();
 
   const [isExitConfirmOpen, setIsExitConfirmOpen] = useState(false);
   const [isExitExportModalOpen, setIsExitExportModalOpen] = useState(false);

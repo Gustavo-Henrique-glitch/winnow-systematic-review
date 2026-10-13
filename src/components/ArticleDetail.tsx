@@ -1,9 +1,12 @@
 import { useArticleStore } from '../store/useArticleStore';
-import { useFilteredArticles } from '../hooks/useFilteredArticles';
+import { useFilteredArticlesContext } from '../context/FilteredArticlesContext';
 
 export default function ArticleDetail() {
-  const { articles, selectedId, marks, markArticle } = useArticleStore();
-  const { visibleArticles } = useFilteredArticles();
+  const articles = useArticleStore((s) => s.articles);
+  const selectedId = useArticleStore((s) => s.selectedId);
+  const marks = useArticleStore((s) => s.marks);
+  const markArticle = useArticleStore((s) => s.markArticle);
+  const { visibleArticles } = useFilteredArticlesContext();
 
   const article = articles.find((a) => a.id === selectedId);
   const currentStatus = article ? marks[article.id] || null : null;
