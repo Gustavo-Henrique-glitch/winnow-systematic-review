@@ -42,10 +42,16 @@ function normalizeLineBreaks(text: string): string {
 }
 
 /**
- * RIS tag pattern: two uppercase letters, two spaces, a dash, one space.
- * Example: "TI  - Some title"
+ * RIS tag pattern: two uppercase/alphanumeric chars, then 1+ spaces or a
+ * tab, a dash, then 0+ spaces/tab before the value.
+ * Accepts the "official" 2-space format used by Rayyan ("TI  - value") as
+ * well as common real-world variants exported by Zotero/EndNote/Mendeley
+ * that use a single space ("TI - value") or a tab as separator.
+ * The mandatory whitespace *before* the dash is what keeps this from
+ * matching abstract prose containing an inline dash (e.g. "AI-based"),
+ * since RIS tags are never immediately followed by "-" with no space.
  */
-const RIS_TAG_PATTERN = /^([A-Z][A-Z0-9])  - (.*)$/;
+const RIS_TAG_PATTERN = /^([A-Z][A-Z0-9])[ \t]+-[ \t]*(.*)$/;
 
 interface RisField {
   tag: string;
@@ -225,18 +231,23 @@ export function parseRisString(content: string): Article[] {
   const normalized = normalizeLineBreaks(content);
   const articles: Article[] = [];
 
-  // Split into records by finding TY and ER boundaries
+  // Split into records by finding TY and ER boundaries, using the same
+  // relaxed tag pattern as field parsing so start/end detection tolerates
+  // the same spacing variants (1 or 2 spaces, or a tab).
   const lines = normalized.split('\n');
   let recordLines: string[] = [];
   let inRecord = false;
 
   for (const line of lines) {
-    if (line.startsWith('TY  - ')) {
+    const tagMatch = RIS_TAG_PATTERN.exec(line);
+    const tag = tagMatch ? tagMatch[1] : null;
+
+    if (tag === 'TY') {
       inRecord = true;
       recordLines = [line];
     } else if (inRecord) {
       recordLines.push(line);
-      if (line.startsWith('ER  -')) {
+      if (tag === 'ER') {
         // End of record
         const rawRecord = recordLines.join('\n');
         articles.push(parseRecord(rawRecord));

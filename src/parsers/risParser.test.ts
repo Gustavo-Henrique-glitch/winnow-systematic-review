@@ -383,6 +383,40 @@ ER  - `;
   });
 });
 
+describe('Tag separator variants (A1)', () => {
+  it('parses the standard Rayyan 2-space format ("TI  - value")', () => {
+    const ris = `TY  - JOUR\nTI  - Rayyan Format Title\nPY  - 2024\nER  - `;
+    const articles = parseRisString(ris);
+    expect(articles).toHaveLength(1);
+    expect(articles[0].title).toBe('Rayyan Format Title');
+    expect(articles[0].year).toBe(2024);
+  });
+
+  it('parses the Zotero/EndNote single-space format ("TI - value")', () => {
+    const ris = `TY - JOUR\nTI - Zotero Format Title\nAU - Doe, Jane\nPY - 2023\nAB - A single-space abstract.\nER - `;
+    const articles = parseRisString(ris);
+    expect(articles).toHaveLength(1);
+    expect(articles[0].title).toBe('Zotero Format Title');
+    expect(articles[0].authors).toEqual(['Doe, Jane']);
+    expect(articles[0].year).toBe(2023);
+    expect(articles[0].abstract).toBe('A single-space abstract.');
+  });
+
+  it('parses a tab-separated format ("TI\\t-\\tvalue")', () => {
+    const ris = `TY\t-\tJOUR\nTI\t-\tTab Format Title\nER\t-\t`;
+    const articles = parseRisString(ris);
+    expect(articles).toHaveLength(1);
+    expect(articles[0].title).toBe('Tab Format Title');
+  });
+
+  it('does not misinterpret an inline dash in abstract prose as a tag ("AI-based")', () => {
+    const ris = `TY  - JOUR\nTI  - Dash Safety Test\nAB  - This AI-based approach improves outcomes.\nER  - `;
+    const articles = parseRisString(ris);
+    expect(articles).toHaveLength(1);
+    expect(articles[0].abstract).toBe('This AI-based approach improves outcomes.');
+  });
+});
+
 describe('Encoding detection', () => {
   it('decodes UTF-8 with BOM', () => {
     const bom = new Uint8Array([0xef, 0xbb, 0xbf]);
