@@ -115,14 +115,36 @@ export class BergamotTranslatorService {
   private fallbackSuggested = false;
   private textCache = new Map<string, string>();
 
+  /** Whether {@link init} has completed successfully — {@link translate} throws until then. */
   isReady(): boolean {
     return this.ready;
   }
 
+  /**
+   * True once init() has exhausted its retries, or after
+   * {@link MAX_CONSECUTIVE_TRANSLATE_FAILURES} translate() calls fail in
+   * a row. Callers should offer {@link buildGoogleTranslateUrl} as a
+   * manual escape hatch when this is true.
+   */
   shouldUseFallback(): boolean {
     return this.fallbackSuggested;
   }
 
+  /**
+   * Downloads/loads the EN→PT model and confirms the full WASM+Worker
+   * pipeline actually works (not just that the translator object was
+   * constructed). Safe to call multiple times — a concurrent call
+   * while one is already in flight awaits the same attempt rather than
+   * starting a second one.
+   *
+   * @param onProgress - Called with (bytesLoaded, bytesTotal) while the
+   *   model downloads. Not called at all on a cache hit (model already
+   *   on disk — see {@link ElectronCachingBacking}).
+   * @throws After {@link MAX_INIT_ATTEMPTS} failed attempts (with
+   *   exponential backoff between them) — check {@link shouldUseFallback}
+   *   after a catch to see if the caller should offer the external
+   *   fallback.
+   */
   async init(onProgress?: DownloadProgressCallback): Promise<void> {
     if (this.ready) return;
     if (this.initPromise) return this.initPromise;
@@ -177,6 +199,18 @@ export class BergamotTranslatorService {
     throw lastError instanceof Error ? lastError : new Error('Falha ao inicializar o tradutor offline.');
   }
 
+  /**
+   * Translates `text` from English to Portuguese.
+   *
+   * @param text - Source text (title or abstract). Translating the same
+   *   exact string again is served from an in-memory cache, not
+   *   re-sent to the worker.
+   * @returns The translated text.
+   * @throws If {@link init} hasn't completed successfully yet, or if
+   *   the underlying translation call fails (check
+   *   {@link shouldUseFallback} afterward — this increments a
+   *   consecutive-failure counter that can trip it).
+   */
   async translate(text: string): Promise<string> {
     if (!this.ready || !this.translator) {
       throw new Error('Tradutor ainda não inicializado — chame init() primeiro.');
