@@ -29,6 +29,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && electron-builder --win portable",
+    "build:linux": "tsc -b && vite build && electron-builder --linux AppImage",
     "build:renderer": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
