@@ -1,4 +1,5 @@
 import { useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useArticleStore, type ArticleStatus } from '../store/useArticleStore';
 import { useFilteredArticlesContext } from '../context/FilteredArticlesContext';
@@ -17,7 +18,25 @@ function getStatusDotColor(status: ArticleStatus) {
   }
 }
 
+// Maps the internal ArticleStatus value to its i18n key — kept separate
+// from getStatusDotColor so the English status literal ('include' etc.)
+// never leaks directly into user-facing text (see AUDIT_REPORT.md,
+// finding B5: the tooltip used to render `Marcado: ${status}` as-is).
+function statusTooltipKey(status: ArticleStatus): string {
+  switch (status) {
+    case 'include':
+      return 'articleList.statusTooltip.include';
+    case 'exclude':
+      return 'articleList.statusTooltip.exclude';
+    case 'maybe':
+      return 'articleList.statusTooltip.maybe';
+    default:
+      return 'articleList.statusTooltip.unmarked';
+  }
+}
+
 export default function ArticleList() {
+  const { t } = useTranslation();
   const marks = useArticleStore((s) => s.marks);
   const selectedId = useArticleStore((s) => s.selectedId);
   const setSelectedId = useArticleStore((s) => s.setSelectedId);
@@ -53,9 +72,9 @@ export default function ArticleList() {
       <div className="w-[400px] shrink-0 border-r border-[#E5E5E5] bg-white h-full flex flex-col select-none">
         <BulkActionsBar />
         <div className="flex-1 min-h-0 p-8 flex flex-col items-center justify-center text-center text-[#A3A3A3]">
-          <p className="text-[14px] font-medium text-[#525252]">Nenhum artigo encontrado</p>
+          <p className="text-[14px] font-medium text-[#525252]">{t('articleList.empty.title')}</p>
           <p className="text-[12px] mt-1 text-[#A3A3A3]">
-            Ajuste os filtros ou importe novos artigos.
+            {t('articleList.empty.subtitle')}
           </p>
         </div>
       </div>
@@ -99,14 +118,14 @@ export default function ArticleList() {
                   {/* Status Dot: 8px, únicas cores do app */}
                   <span
                     className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${getStatusDotColor(status)}`}
-                    title={status ? `Marcado: ${status}` : 'Não marcado'}
+                    title={t(statusTooltipKey(status))}
                   />
                   <div className="flex-1 min-w-0">
                     <h4 className="text-[14px] font-medium text-[#171717] line-clamp-2 leading-snug">
-                      {article.title || '(Sem título)'}
+                      {article.title || t('articleDetail.untitled')}
                     </h4>
                     <div className="flex items-center gap-2 mt-1.5 text-[13px] text-[#525252]">
-                      <span>{article.year ?? 'S/D'}</span>
+                      <span>{article.year ?? t('articleList.noDate')}</span>
                       {article.journal && (
                         <>
                           <span>•</span>

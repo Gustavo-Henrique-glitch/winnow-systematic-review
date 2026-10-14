@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Upload, Download, Eraser } from 'lucide-react';
 import { useArticleStore, selectMarkedCount } from '../store/useArticleStore';
 import { useFilteredArticlesContext } from '../context/FilteredArticlesContext';
@@ -6,6 +7,7 @@ import ExportModal from './ExportModal';
 import UnsavedWorkModal from './UnsavedWorkModal';
 
 export default function Header() {
+  const { t } = useTranslation();
   const articles = useArticleStore((s) => s.articles);
   const marks = useArticleStore((s) => s.marks);
   const hasUnsavedMarks = useArticleStore((s) => s.hasUnsavedMarks);
@@ -35,18 +37,18 @@ export default function Header() {
         const res = await window.electronAPI.openRisFile();
         if (res && !res.canceled) {
           if (res.error) {
-            showToast(`Erro: ${res.error}`);
+            showToast(t('header.toastImportErrorPrefix', { message: res.error }));
           } else if (res.articles && res.fileName) {
             setArticles(res.articles, res.fileName);
             if (res.articles.length === 0 && res.warning) {
               showToast(res.warning);
             } else {
-              showToast(`${res.articles.length} artigos carregados`);
+              showToast(t('header.toastImportedCount', { count: res.articles.length }));
             }
           }
         }
       } catch {
-        showToast('Erro ao importar arquivo');
+        showToast(t('header.toastImportGenericError'));
       }
     } else {
       // Fallback para desenvolvimento web local
@@ -67,7 +69,7 @@ export default function Header() {
           if (warning) {
             showToast(warning);
           } else {
-            showToast(`${parsed.length} artigos carregados`);
+            showToast(t('header.toastImportedCount', { count: parsed.length }));
           }
         }
       };
@@ -131,7 +133,7 @@ export default function Header() {
   const handleNewSessionProceed = () => {
     setIsNewSessionConfirmOpen(false);
     clearAll();
-    showToast('Nova sessão iniciada');
+    showToast(t('header.toastNewSessionStarted'));
   };
 
   const handleNewSessionExportSuccess = (msg: string) => {
@@ -145,7 +147,7 @@ export default function Header() {
       <header className="h-[56px] px-4 flex items-center justify-between border-b border-[#E5E5E5] bg-[#FAFAFA] shrink-0 select-none">
         <div className="flex items-center gap-4">
           <h1 className="font-semibold text-[#171717] text-[14px] tracking-tight">
-            Article Screener
+            {t('app.name')}
           </h1>
           {sourceFileName && (
             <span
@@ -159,29 +161,29 @@ export default function Header() {
 
         {/* Contadores em tempo real (Fase 7) */}
         <div className="flex items-center text-[12px] text-[#525252] gap-1.5 font-normal">
-          <span>Total: <strong className="font-medium text-[#171717]">{total}</strong></span>
+          <span>{t('header.counters.total')}: <strong className="font-medium text-[#171717]">{total}</strong></span>
           <span className="text-[#A3A3A3]">·</span>
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-[#16A34A]" />
-            Incluídos: <strong className="font-medium text-[#171717]">{included}</strong>
+            {t('header.counters.included')}: <strong className="font-medium text-[#171717]">{included}</strong>
           </span>
           <span className="text-[#A3A3A3]">·</span>
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-[#DC2626]" />
-            Excluídos: <strong className="font-medium text-[#171717]">{excluded}</strong>
+            {t('header.counters.excluded')}: <strong className="font-medium text-[#171717]">{excluded}</strong>
           </span>
           <span className="text-[#A3A3A3]">·</span>
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-[#CA8A04]" />
-            Talvez: <strong className="font-medium text-[#171717]">{maybe}</strong>
+            {t('header.counters.maybe')}: <strong className="font-medium text-[#171717]">{maybe}</strong>
           </span>
           <span className="text-[#A3A3A3]">·</span>
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-[#D4D4D4]" />
-            Não marcados: <strong className="font-medium text-[#171717]">{unmarked}</strong>
+            {t('header.counters.unmarked')}: <strong className="font-medium text-[#171717]">{unmarked}</strong>
           </span>
           <span className="text-[#A3A3A3]">·</span>
-          <span>Visíveis: <strong className="font-medium text-[#171717]">{visible}</strong></span>
+          <span>{t('header.counters.visible')}: <strong className="font-medium text-[#171717]">{visible}</strong></span>
           {noYear > 0 && (
             <>
               <span className="text-[#A3A3A3]">·</span>
@@ -189,7 +191,7 @@ export default function Header() {
                 className="text-[#A3A3A3]"
                 title="Artigos cujo ano de publicação não pôde ser identificado no .ris — eles não são afetados pelo filtro de Ano de Publicação"
               >
-                {noYear} sem ano detectado
+                {t('header.counters.noYearDetected', { count: noYear })}
               </span>
             </>
           )}
@@ -207,17 +209,17 @@ export default function Header() {
             className="h-[36px] px-3.5 text-[13px] font-medium border border-[#E5E5E5] rounded-[6px] bg-transparent hover:bg-[#F5F5F5] text-[#171717] transition-colors duration-150 flex items-center gap-2 cursor-pointer"
           >
             <Upload className="w-4 h-4 text-inherit" />
-            <span>Importar .ris</span>
+            <span>{t('header.import')}</span>
           </button>
 
           <button
             onClick={() => setIsExportModalOpen(true)}
             disabled={markedCount === 0}
             className="h-[36px] px-3.5 text-[13px] font-medium rounded-[6px] bg-[#171717] text-white hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150 flex items-center gap-2 cursor-pointer"
-            title={markedCount === 0 ? 'Nenhum artigo marcado ainda' : 'Exportar artigos marcados'}
+            title={markedCount === 0 ? t('header.exportDisabledTitle') : t('header.exportEnabledTitle')}
           >
             <Download className="w-4 h-4 text-inherit" />
-            <span>Exportar</span>
+            <span>{t('header.export')}</span>
           </button>
 
           <button
@@ -225,10 +227,10 @@ export default function Header() {
             disabled={articles.length === 0}
             aria-label="Começar nova sessão, apagando artigos importados, marcações e filtros"
             className="h-[36px] px-3.5 text-[13px] font-medium border border-[#E5E5E5] rounded-[6px] bg-transparent hover:bg-[#F5F5F5] text-[#171717] disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150 flex items-center gap-2 cursor-pointer"
-            title={articles.length === 0 ? 'Nenhuma sessão ativa' : 'Apagar tudo e começar do zero'}
+            title={articles.length === 0 ? t('header.newSessionDisabledTitle') : t('header.newSessionEnabledTitle')}
           >
             <Eraser className="w-4 h-4 text-inherit" />
-            <span>Nova sessão</span>
+            <span>{t('header.newSession')}</span>
           </button>
         </div>
       </header>

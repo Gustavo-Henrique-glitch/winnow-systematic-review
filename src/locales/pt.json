@@ -1,0 +1,214 @@
+{
+  "app": {
+    "name": "Article Screener"
+  },
+  "header": {
+    "counters": {
+      "total": "Total",
+      "included": "Incluídos",
+      "excluded": "Excluídos",
+      "maybe": "Talvez",
+      "unmarked": "Não marcados",
+      "visible": "Visíveis",
+      "noYearDetected": "{{count}} sem ano detectado"
+    },
+    "import": "Importar .ris",
+    "export": "Exportar",
+    "exportDisabledTitle": "Nenhum artigo marcado ainda",
+    "exportEnabledTitle": "Exportar artigos marcados",
+    "newSession": "Nova sessão",
+    "newSessionDisabledTitle": "Nenhuma sessão ativa",
+    "newSessionEnabledTitle": "Apagar tudo e começar do zero",
+    "toastImportedCount": "{{count}} artigos carregados",
+    "toastImportErrorPrefix": "Erro: {{message}}",
+    "toastImportGenericError": "Erro ao importar arquivo",
+    "toastNewSessionStarted": "Nova sessão iniciada"
+  },
+  "filters": {
+    "booleanSearch": {
+      "label": "Busca Booleana",
+      "placeholder": "Ex: \"machine learning\" AND relapse",
+      "helper": "Use AND, OR, NOT, parênteses e aspas para frase exata. Ex: schizophrenia AND (wearable OR smartphone) NOT \"case report\""
+    },
+    "searchIn": {
+      "label": "Buscar em:",
+      "all": "Todos os campos",
+      "title": "Título",
+      "abstract": "Resumo (Abstract)",
+      "keywords": "Palavras-chave"
+    },
+    "year": {
+      "label": "Ano de Publicação",
+      "from": "De",
+      "to": "Até"
+    },
+    "excludeTerms": {
+      "label": "Termos de Exclusão",
+      "helper": "Exclui artigos com estas palavras (Enter adiciona)",
+      "placeholder": "Digite e pressione Enter..."
+    },
+    "advanced": {
+      "toggle": "Filtros avançados",
+      "studyType": {
+        "label": "Tipo de estudo",
+        "systematic_review": "Revisão sistemática",
+        "narrative_review": "Revisão narrativa",
+        "primary_empirical": "Estudo empírico primário",
+        "study_protocol": "Protocolo de estudo",
+        "clinical_trial": "Ensaio clínico"
+      },
+      "participants": {
+        "label": "N de participantes",
+        "helper": "Detectado por heurística no resumo. Sem N detectado, o artigo passa normalmente.",
+        "min": "Mínimo",
+        "max": "Máximo"
+      },
+      "requiredTerms": {
+        "label": "Tem que conter um destes termos",
+        "fieldTitle": "No título",
+        "fieldAbstract": "No resumo (abstract)",
+        "fieldKeywords": "Nas palavras-chave",
+        "placeholder": "Digite e pressione Enter..."
+      },
+      "statusFilter": {
+        "label": "Status de marcação",
+        "included": "Incluídos",
+        "excluded": "Excluídos",
+        "maybe": "Talvez",
+        "unmarked": "Não marcados"
+      },
+      "language": {
+        "label": "Idioma do resumo",
+        "all": "Todos",
+        "en": "Inglês",
+        "pt": "Português",
+        "other": "Outro"
+      },
+      "sort": {
+        "label": "Ordenar por",
+        "original": "Ordem original do arquivo",
+        "titleAsc": "Título A-Z",
+        "titleDesc": "Título Z-A",
+        "yearAsc": "Ano crescente",
+        "yearDesc": "Ano decrescente"
+      }
+    },
+    "clearFilters": "Limpar filtros"
+  },
+  "articleList": {
+    "empty": {
+      "title": "Nenhum artigo encontrado",
+      "subtitle": "Ajuste os filtros ou importe novos artigos."
+    },
+    "statusTooltip": {
+      "include": "Marcado: Incluir",
+      "exclude": "Marcado: Excluir",
+      "maybe": "Marcado: Talvez",
+      "unmarked": "Não marcado"
+    },
+    "noDate": "S/D"
+  },
+  "articleDetail": {
+    "mark": {
+      "include": "Incluir",
+      "exclude": "Excluir",
+      "maybe": "Talvez",
+      "unmark": "Desmarcar"
+    },
+    "shortcutHint": {
+      "include": "Atalho de teclado: I",
+      "exclude": "Atalho de teclado: E",
+      "maybe": "Atalho de teclado: T"
+    },
+    "empty": {
+      "title": "Nenhum artigo selecionado",
+      "subtitle": "Selecione um artigo na lista para visualizar todos os detalhes."
+    },
+    "untitled": "(Sem título)",
+    "authors": "Autores:",
+    "year": "Ano:",
+    "journal": "Periódico:",
+    "doi": "DOI:",
+    "openDoiTitle": "Abrir no navegador padrão",
+    "keywords": "Palavras-chave:",
+    "abstract": {
+      "heading": "Resumo",
+      "empty": "Nenhum abstract disponível para este artigo.",
+      "viewMode": {
+        "original": "Original",
+        "translated": "Traduzido",
+        "sideBySide": "Lado a lado"
+      },
+      "sideBySideOriginalLabel": "Original",
+      "sideBySideTranslatedLabel": "Traduzido"
+    },
+    "translation": {
+      "titleToggleOn": "Mostrar título original",
+      "titleToggleOff": "Traduzir título (EN→PT)",
+      "downloadingModel": "Baixando modelo de tradução (≈17MB)...",
+      "translating": "Traduzindo...",
+      "failedBadge": "Falha ao traduzir",
+      "retry": "Tentar novamente",
+      "initError": "Não foi possível carregar o tradutor offline.",
+      "translateError": "Falha ao traduzir este texto.",
+      "openExternalFallback": "Abrir tradução no navegador",
+      "externalFallbackNote": "O tradutor offline falhou repetidas vezes. Este botão abre a tradução no Google Translate pelo navegador — exige internet e pode truncar resumos muito longos."
+    }
+  },
+  "bulkActions": {
+    "heading": "Ações em massa · {{count}} visíveis",
+    "include": "Incluir",
+    "exclude": "Excluir",
+    "maybe": "Talvez",
+    "unmark": "Desmarcar",
+    "clearAll": "Desmarcar TODOS ({{count}})",
+    "clearAllTitle": "Desmarca todos os artigos marcados na coleção inteira, ignorando os filtros ativos"
+  },
+  "confirmModal": {
+    "cancel": "Cancelar"
+  },
+  "unsavedWork": {
+    "exit": {
+      "title": "Deseja exportar antes de sair?",
+      "body": "Você tem {{count}} artigos marcados que não foram exportados. Deseja exportar antes de sair?",
+      "proceed": "Sair sem exportar"
+    },
+    "import": {
+      "title": "Aviso: Marcações existentes",
+      "body": "Importar vai apagar as marcações atuais. Deseja exportar primeiro?",
+      "proceed": "Substituir sem exportar"
+    },
+    "newSession": {
+      "title": "Começar nova sessão?",
+      "body": "Isso vai apagar os {{count}} artigos marcados, os artigos importados e os filtros atuais — a sessão volta ao estado inicial. Deseja exportar antes?",
+      "proceed": "Apagar sem exportar"
+    },
+    "export": "Exportar",
+    "cancel": "Cancelar"
+  },
+  "exportModal": {
+    "title": "Exportar Artigos",
+    "format": {
+      "label": "Formato de Exportação",
+      "ris": "RIS (.ris)",
+      "csv": "CSV (.csv com BOM)"
+    },
+    "scope": {
+      "label": "Escopo da Exportação",
+      "includeOnly": "Apenas Incluídos",
+      "includeAndMaybe": "Incluídos + Talvez",
+      "allMarked": "Todos os marcados (Incluídos, Talvez e Excluídos)"
+    },
+    "fileName": {
+      "label": "Nome do Arquivo",
+      "willBeSavedAs": "Será salvo como: {{fileName}}"
+    },
+    "summary": "Total a exportar neste escopo: {{count}} artigos",
+    "cancel": "Cancelar",
+    "export": "Exportar"
+  },
+  "common": {
+    "cancel": "Cancelar",
+    "confirm": "Confirmar"
+  }
+}
