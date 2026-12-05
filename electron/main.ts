@@ -148,7 +148,7 @@ interface TranslationCacheManifest {
 }
 
 function toArrayBuffer(buffer: Buffer): ArrayBuffer {
-  return buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
+  return buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer;
 }
 
 ipcMain.handle('translationCache:read', async (_event, key: string): Promise<SerializedTranslationModel | null> => {
