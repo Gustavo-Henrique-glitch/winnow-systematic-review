@@ -163,11 +163,12 @@ export function useArticleTranslation(targetLanguage: string): TranslationHandle
 
   const translateAll = useCallback(
     async (article: Article) => {
-      await Promise.all([
-        translateField(article, 'title'),
-        translateField(article, 'abstract'),
-        translateField(article, 'keywords'),
-      ]);
+      // Fields run one after another: the offline engine handles one request
+      // at a time and the online endpoint rate-limits bursts. The title goes
+      // first so it is ready as soon as possible.
+      await translateField(article, 'title');
+      await translateField(article, 'abstract');
+      await translateField(article, 'keywords');
     },
     [translateField],
   );

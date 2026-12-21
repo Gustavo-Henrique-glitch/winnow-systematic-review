@@ -7,6 +7,7 @@ import { parseImportString } from '../src/parsers/importParser';
 import type { SerializedTranslationModel } from '../src/types/translation';
 import type { UninstallResult } from '../src/types/update';
 import { setupAutoUpdater } from './updater';
+import { translateOnlineText } from './onlineTranslation';
 
 let mainWindow: BrowserWindow | null = null;
 let forceQuit = false;
@@ -98,55 +99,60 @@ ipcMain.handle('dialog:openImportFile', async () => {
   }
 });
 
-ipcMain.handle(
-  'dialog:saveFile',
-  async (
-    _event,
-    { defaultName, content }: { defaultName: string; content: string },
-  ) => {
-    if (!mainWindow) return null;
+interface SaveFileArgs {
+  defaultName: string;
+  content: string;
+  filters?: { name: string; extensions: string[] }[];
+}
 
-    // The file name was already chosen in the export modal, so only ask for
-    // the destination folder and keep that name.
-    const result = await dialog.showOpenDialog(mainWindow, {
-      title: 'Choose export folder',
-      properties: ['openDirectory', 'createDirectory'],
-    });
+ipcMain.handle('dialog:saveFile', async (_event, args: SaveFileArgs) => {
+  if (!mainWindow) return null;
 
-    if (result.canceled || result.filePaths.length === 0) {
-      return { canceled: true };
-    }
+  // The name was already chosen in the export modal, so the save dialog opens
+  // with that name filled in: the user only picks the folder and confirms.
+  // showSaveDialog is used instead of a folder-only picker because Electron's
+  // openDirectory dialog cannot select folders on KDE (KDialog).
+  const requestedName = typeof args?.defaultName === 'string' ? args.defaultName : '';
+  const baseName =
+    path
+      .basename(requestedName)
+      .replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_')
+      .trim() || 'articles.ris';
+  const content = typeof args?.content === 'string' ? args.content : '';
+  const filters = Array.isArray(args?.filters)
+    ? args.filters.filter(
+        (filter) =>
+          filter &&
+          typeof filter.name === 'string' &&
+          Array.isArray(filter.extensions) &&
+          filter.extensions.length > 0,
+      )
+    : [];
 
-    const baseName = path.basename(defaultName).replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').trim();
-    const fileName = baseName || 'articles.ris';
-    const filePath = path.join(result.filePaths[0], fileName);
+  const result = await dialog.showSaveDialog(mainWindow, {
+    title: 'Export articles',
+    defaultPath: baseName,
+    filters: filters.length > 0 ? filters : undefined,
+  });
 
-    try {
-      const exists = await fs.promises
-        .stat(filePath)
-        .then(() => true)
-        .catch(() => false);
-      if (exists) {
-        const choice = await dialog.showMessageBox(mainWindow, {
-          type: 'question',
-          buttons: ['Replace', 'Cancel'],
-          defaultId: 1,
-          cancelId: 1,
-          message: `"${fileName}" already exists in this folder.`,
-          detail: 'Do you want to replace it?',
-        });
-        if (choice.response !== 0) {
-          return { canceled: true };
-        }
-      }
-      await fs.promises.writeFile(filePath, content, 'utf-8');
-      return { canceled: false, filePath };
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Could not save the file';
-      return { canceled: false, error: message };
-    }
-  },
-);
+  if (result.canceled || !result.filePath) {
+    return { canceled: true };
+  }
+
+  let filePath = result.filePath;
+  const extension = filters[0]?.extensions[0];
+  if (extension && !path.extname(filePath)) {
+    filePath = `${filePath}.${extension}`;
+  }
+
+  try {
+    await fs.promises.writeFile(filePath, content, 'utf-8');
+    return { canceled: false, filePath };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Could not save the file';
+    return { canceled: false, error: message };
+  }
+});
 
 ipcMain.handle('shell:openExternal', async (_event, url: string) => {
   if (url.startsWith('http://') || url.startsWith('https://')) {
@@ -165,37 +171,11 @@ ipcMain.handle('app:forceClose', () => {
 
 // Online translation used for language pairs without an offline model.
 // Runs in the main process so the renderer has no cross-origin or CSP
-// restrictions; the request goes to the public Google Translate endpoint
-// with automatic source language detection.
-const TRANSLATE_LANGUAGE_PATTERN = /^[a-z]{2}$/;
-
+// restrictions. Queue, retries and fallback live in onlineTranslation.ts.
 ipcMain.handle(
   'translation:translateOnline',
-  async (_event, text: string, target: string, source?: string): Promise<string> => {
-    if (typeof text !== 'string' || text.trim() === '') return '';
-    if (!TRANSLATE_LANGUAGE_PATTERN.test(target)) {
-      throw new Error('Unsupported target language');
-    }
-    const sourceLanguage =
-      typeof source === 'string' && TRANSLATE_LANGUAGE_PATTERN.test(source) ? source : 'auto';
-
-    const url =
-      'https://translate.googleapis.com/translate_a/single?client=gtx&sl=' +
-      encodeURIComponent(sourceLanguage) +
-      '&dt=t&tl=' +
-      encodeURIComponent(target);
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ q: text }).toString(),
-      signal: AbortSignal.timeout(30_000),
-    });
-    if (!response.ok) {
-      throw new Error(`Online translation failed with HTTP ${response.status}`);
-    }
-    const data = (await response.json()) as [Array<[string]>];
-    return data[0].map((segment) => segment[0]).join('');
-  },
+  async (_event, text: string, target: string, source?: string): Promise<string> =>
+    translateOnlineText(text, target, source),
 );
 
 // On-disk cache for Bergamot translation models in userData, so each

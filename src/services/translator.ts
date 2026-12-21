@@ -136,13 +136,17 @@ async function requestOnlineChunkOnce(chunk: string, target: string, source: str
 }
 
 async function requestOnlineChunk(chunk: string, target: string, source: string): Promise<string> {
+  // The Electron main process already queues and retries requests, so the
+  // renderer only retries when it talks to the endpoint directly (browser).
+  const viaDesktop = typeof window !== 'undefined' && Boolean(window.electronAPI?.translateOnline);
+  const attempts = viaDesktop ? 1 : ONLINE_TRANSLATE_ATTEMPTS;
   let lastError: unknown;
-  for (let attempt = 1; attempt <= ONLINE_TRANSLATE_ATTEMPTS; attempt++) {
+  for (let attempt = 1; attempt <= attempts; attempt++) {
     try {
       return await requestOnlineChunkOnce(chunk, target, source);
     } catch (error) {
       lastError = error;
-      if (attempt < ONLINE_TRANSLATE_ATTEMPTS) {
+      if (attempt < attempts) {
         await delay(ONLINE_RETRY_BASE_DELAY_MS * 2 ** (attempt - 1));
       }
     }
@@ -215,6 +219,8 @@ interface PairEntry {
   translator: LatencyOptimisedTranslator | null;
   ready: boolean;
   initPromise: Promise<void> | null;
+  /** Serializes calls: the engine supersedes a pending call with the next one. */
+  queue: Promise<void>;
 }
 
 /**
@@ -232,7 +238,7 @@ export class BergamotTranslatorService {
     const key = `${from}-${to}`;
     let entry = this.entries.get(key);
     if (!entry) {
-      entry = { translator: null, ready: false, initPromise: null };
+      entry = { translator: null, ready: false, initPromise: null, queue: Promise.resolve() };
       this.entries.set(key, entry);
     }
     return entry;
@@ -325,18 +331,32 @@ export class BergamotTranslatorService {
       return cached;
     }
 
-    try {
-      const response = await entry.translator.translate({ from, to, text, html: false });
-      this.consecutiveFailures = 0;
-      this.textCache.set(cacheKey, response.target.text);
-      return response.target.text;
-    } catch (err) {
-      this.consecutiveFailures += 1;
-      if (this.consecutiveFailures >= MAX_CONSECUTIVE_TRANSLATE_FAILURES) {
-        this.fallbackSuggested = true;
+    // LatencyOptimisedTranslator keeps a single pending request and rejects
+    // it with SupersededError when another call arrives. Run one call at a
+    // time per pair so parallel fields (title, abstract, keywords) do not
+    // cancel each other.
+    const run = entry.queue.then(async () => {
+      const queuedCache = this.textCache.get(cacheKey);
+      if (queuedCache !== undefined) return queuedCache;
+
+      try {
+        const response = await entry.translator!.translate({ from, to, text, html: false });
+        this.consecutiveFailures = 0;
+        this.textCache.set(cacheKey, response.target.text);
+        return response.target.text;
+      } catch (err) {
+        this.consecutiveFailures += 1;
+        if (this.consecutiveFailures >= MAX_CONSECUTIVE_TRANSLATE_FAILURES) {
+          this.fallbackSuggested = true;
+        }
+        throw err;
       }
-      throw err;
-    }
+    });
+    entry.queue = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    return run;
   }
 
   /** Test-only reset of internal state between test cases. */

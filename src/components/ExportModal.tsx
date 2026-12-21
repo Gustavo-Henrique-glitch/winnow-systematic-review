@@ -67,6 +67,7 @@ export default function ExportModal({ isOpen, onClose, onSuccess }: ExportModalP
         const res = await window.electronAPI.saveFile({
           defaultName: currentSuggestedFileName,
           content,
+          filters: [{ name: t(formatInfo.labelKey), extensions: [formatInfo.extension] }],
         });
 
         if (res && !res.canceled) {

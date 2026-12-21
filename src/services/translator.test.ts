@@ -121,6 +121,53 @@ describe('BergamotTranslatorService', () => {
     expect(service.shouldUseFallback()).toBe(false);
   });
 
+  it('serializes concurrent translate() calls so the engine never supersedes one with another', async () => {
+    mockTranslateFn.mockResolvedValueOnce({ target: { text: 'init-ok' } });
+    await service.init('en', 'pt');
+
+    // Mimic LatencyOptimisedTranslator: a second call while one is pending
+    // rejects the pending one with SupersededError.
+    let pendingReject: ((error: Error) => void) | null = null;
+    mockTranslateFn.mockImplementation(
+      ({ text }: { text: string }) =>
+        new Promise((resolve, reject) => {
+          if (pendingReject) {
+            pendingReject(new Error('SupersededError'));
+          }
+          const timer = setTimeout(() => {
+            pendingReject = null;
+            resolve({ target: { text: `pt:${text}` } });
+          }, 10);
+          pendingReject = (error: Error) => {
+            clearTimeout(timer);
+            reject(error);
+          };
+        }),
+    );
+
+    const [title, abstract] = await Promise.all([
+      service.translate('title', 'en', 'pt'),
+      service.translate('abstract', 'en', 'pt'),
+    ]);
+    expect(title).toBe('pt:title');
+    expect(abstract).toBe('pt:abstract');
+  });
+
+  it('keeps processing queued translations after one fails', async () => {
+    mockTranslateFn.mockResolvedValueOnce({ target: { text: 'init-ok' } });
+    await service.init('en', 'pt');
+
+    mockTranslateFn.mockRejectedValueOnce(new Error('worker error'));
+    mockTranslateFn.mockResolvedValueOnce({ target: { text: 'ok' } });
+
+    const [first, second] = await Promise.allSettled([
+      service.translate('bad', 'en', 'pt'),
+      service.translate('good', 'en', 'pt'),
+    ]);
+    expect(first.status).toBe('rejected');
+    expect(second).toEqual({ status: 'fulfilled', value: 'ok' });
+  });
+
   it('suggests the fallback after 3 consecutive translate() failures', async () => {
     mockTranslateFn.mockResolvedValueOnce({ target: { text: 'init-ok' } });
     await service.init('en', 'pt');

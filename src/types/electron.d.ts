@@ -21,7 +21,11 @@ export interface SaveFileResult {
 export interface ElectronAPI {
   platform: string;
   openImportFile: () => Promise<OpenImportResult | null>;
-  saveFile: (args: { defaultName: string; content: string }) => Promise<SaveFileResult | null>;
+  saveFile: (args: {
+    defaultName: string;
+    content: string;
+    filters?: { name: string; extensions: string[] }[];
+  }) => Promise<SaveFileResult | null>;
   openExternal: (url: string) => Promise<boolean>;
   translateOnline: (text: string, target: string, source?: string) => Promise<string>;
   onBeforeClose?: (callback: () => void) => void;
