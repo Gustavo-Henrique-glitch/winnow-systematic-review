@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Languages, ExternalLink, Info } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Languages, ExternalLink, Info, Loader2 } from 'lucide-react';
 import { useArticleStore } from '../store/useArticleStore';
 import { useFilteredArticlesContext } from '../context/FilteredArticlesContext';
 import { useArticleTranslation } from '../hooks/useArticleTranslation';
@@ -7,8 +7,6 @@ import { detectLanguageCode } from '../parsers/languageDetector';
 import { canTranslateOffline } from '../services/translator';
 import { languageName, useI18n } from '../i18n';
 import type { Article } from '../types/article';
-
-type AbstractViewMode = 'original' | 'translated' | 'sideBySide';
 
 const MARK_ACTIONS = [
   {
@@ -45,20 +43,16 @@ export default function ArticleDetail() {
     downloadProgress,
     titleState,
     abstractState,
+    keywordsState,
     useFallback,
     translateField,
+    translateAll,
     getTranslatedText,
+    getTranslatedKeywords,
     openExternalFallback,
   } = useArticleTranslation(language);
 
-  const [abstractViewMode, setAbstractViewMode] = useState<AbstractViewMode>('original');
-  const [titleTranslated, setTitleTranslated] = useState(false);
-
-  const leftColumnRef = useRef<HTMLDivElement>(null);
-  const rightColumnRef = useRef<HTMLDivElement>(null);
-  // Which side's next scroll event to ignore — set right before mirroring a
-  // scroll position, since the mirror itself fires a scroll event.
-  const ignoreNextScrollFrom = useRef<'left' | 'right' | null>(null);
+  const [showTranslation, setShowTranslation] = useState(false);
 
   const article = visibleArticles.find((item) => item.id === selectedId);
   const currentStatus = article ? marks[article.id] || null : null;
@@ -66,8 +60,7 @@ export default function ArticleDetail() {
   const isSameLanguage = Boolean(sourceLanguage && sourceLanguage === language);
 
   useEffect(() => {
-    setAbstractViewMode('original');
-    setTitleTranslated(false);
+    setShowTranslation(false);
   }, [selectedId, language]);
 
   const handleOpenDoi = (event: React.MouseEvent, doi: string) => {
@@ -90,31 +83,12 @@ export default function ArticleDetail() {
     markArticle(article.id, null, visibleArticles);
   };
 
-  const handleAbstractViewModeChange = (mode: AbstractViewMode, current: Article) => {
-    setAbstractViewMode(mode);
-    if (mode !== 'original') {
-      void translateField(current, 'abstract');
-    }
-  };
-
-  const handleToggleTitleTranslation = (current: Article) => {
-    const next = !titleTranslated;
-    setTitleTranslated(next);
+  const handleToggleTranslation = (current: Article) => {
+    const next = !showTranslation;
+    setShowTranslation(next);
     if (next) {
-      void translateField(current, 'title');
+      void translateAll(current);
     }
-  };
-
-  const handleScroll = (source: 'left' | 'right') => () => {
-    if (ignoreNextScrollFrom.current === source) {
-      ignoreNextScrollFrom.current = null;
-      return;
-    }
-    const from = source === 'left' ? leftColumnRef.current : rightColumnRef.current;
-    const to = source === 'left' ? rightColumnRef.current : leftColumnRef.current;
-    if (!from || !to) return;
-    ignoreNextScrollFrom.current = source === 'left' ? 'right' : 'left';
-    to.scrollTop = from.scrollTop;
   };
 
   if (!article) {
@@ -130,7 +104,18 @@ export default function ArticleDetail() {
 
   const translatedTitle = getTranslatedText(article.id, 'title');
   const translatedAbstract = getTranslatedText(article.id, 'abstract');
-  const showingTranslatedTitle = titleTranslated && Boolean(translatedTitle);
+  const translatedKeywords = getTranslatedKeywords(article.id);
+  const showingTranslatedTitle = showTranslation && Boolean(translatedTitle);
+  const showingTranslatedKeywords = showTranslation && Boolean(translatedKeywords?.length);
+  const displayedKeywords = showingTranslatedKeywords ? translatedKeywords! : article.keywords;
+  const translationLoading =
+    titleState.status === 'loading' ||
+    abstractState.status === 'loading' ||
+    keywordsState.status === 'loading';
+  const translationFailed =
+    titleState.status === 'error' ||
+    abstractState.status === 'error' ||
+    keywordsState.status === 'error';
   const offlineAvailable = Boolean(sourceLanguage && canTranslateOffline(sourceLanguage, language));
 
   return (
@@ -187,25 +172,29 @@ export default function ArticleDetail() {
             {article.title && !isSameLanguage && (
               <button
                 type="button"
-                onClick={() => handleToggleTitleTranslation(article)}
-                disabled={titleState.status === 'loading'}
-                aria-pressed={showingTranslatedTitle}
-                aria-label={showingTranslatedTitle ? t('detail.showOriginalTitle') : t('detail.translateTitle')}
-                title={showingTranslatedTitle ? t('detail.showOriginalTitle') : t('detail.translateTitle')}
+                onClick={() => handleToggleTranslation(article)}
+                disabled={translationLoading}
+                aria-pressed={showTranslation}
+                aria-label={showTranslation ? t('detail.showOriginalTitle') : t('detail.translateTitle')}
+                title={showTranslation ? t('detail.showOriginalTitle') : t('detail.translateTitle')}
                 className={`mt-1 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                  showingTranslatedTitle
+                  showTranslation
                     ? 'border-accent bg-accent text-white'
                     : 'border-line text-ink-soft hover:bg-paper'
                 }`}
               >
-                <Languages className="h-4 w-4" />
+                {translationLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Languages className="h-4 w-4" />
+                )}
               </button>
             )}
           </div>
-          {titleState.status === 'loading' && titleTranslated && (
+          {translationLoading && showTranslation && (
             <p className="-mt-3 text-[12px] text-muted">{t('detail.translating')}</p>
           )}
-          {titleState.status === 'error' && titleTranslated && (
+          {translationFailed && showTranslation && (
             <p className="-mt-3 text-[12px] text-exclude">{t('detail.translationFailed')}</p>
           )}
 
@@ -251,7 +240,7 @@ export default function ArticleDetail() {
           {article.keywords.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
               <span className="mr-1 text-[12.5px] font-semibold text-ink-soft">{t('detail.keywords')}:</span>
-              {article.keywords.map((keyword, index) => (
+              {displayedKeywords.map((keyword, index) => (
                 <span
                   key={`${keyword}-${index}`}
                   className="rounded-md border border-line bg-paper px-2.5 py-1 text-[12px] text-ink-soft"
@@ -265,34 +254,6 @@ export default function ArticleDetail() {
           <div className="flex flex-col gap-3">
             <div className="flex select-none flex-wrap items-center justify-between gap-2">
               <h3 className="text-[13px] font-semibold text-ink">{t('detail.abstract')}</h3>
-
-              {article.abstract && !isSameLanguage && (
-                <div className="inline-flex overflow-hidden rounded-lg border border-line text-[12px]">
-                  {(
-                    [
-                      ['original', 'detail.original'],
-                      ['translated', 'detail.translated'],
-                      ['sideBySide', 'detail.sideBySide'],
-                    ] as [AbstractViewMode, 'detail.original' | 'detail.translated' | 'detail.sideBySide'][]
-                  ).map(([mode, labelKey], index) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      onClick={() => handleAbstractViewModeChange(mode, article)}
-                      aria-pressed={abstractViewMode === mode}
-                      className={`cursor-pointer px-3 py-1.5 font-medium transition-colors ${
-                        index > 0 ? 'border-l border-line' : ''
-                      } ${
-                        abstractViewMode === mode
-                          ? 'bg-accent text-white'
-                          : 'bg-surface text-ink hover:bg-paper'
-                      }`}
-                    >
-                      {t(labelKey)}
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
 
             {!article.abstract ? (
@@ -307,9 +268,7 @@ export default function ArticleDetail() {
                   {article.abstract}
                 </p>
               </>
-            ) : abstractViewMode === 'original' ? (
-              <p className="whitespace-pre-line text-[15px] leading-[1.7] text-ink">{article.abstract}</p>
-            ) : (
+            ) : showTranslation ? (
               <>
                 <TranslationStatusBlock
                   status={abstractState.status}
@@ -318,38 +277,9 @@ export default function ArticleDetail() {
                   onRetry={() => void translateField(article, 'abstract')}
                   onOpenFallback={() => openExternalFallback(article.abstract, sourceLanguage)}
                 >
-                  {abstractViewMode === 'translated' ? (
-                    <p className="whitespace-pre-line text-[15px] leading-[1.7] text-ink">
-                      {translatedAbstract}
-                    </p>
-                  ) : (
-                    <div className="grid grid-cols-2 gap-4">
-                      <div
-                        ref={leftColumnRef}
-                        onScroll={handleScroll('left')}
-                        className="max-h-[340px] overflow-y-auto pr-2"
-                      >
-                        <p className="mb-1.5 text-[11.5px] font-semibold text-muted">
-                          {t('detail.original')}
-                        </p>
-                        <p className="whitespace-pre-line text-[14.5px] leading-[1.65] text-ink">
-                          {article.abstract}
-                        </p>
-                      </div>
-                      <div
-                        ref={rightColumnRef}
-                        onScroll={handleScroll('right')}
-                        className="max-h-[340px] overflow-y-auto border-l border-line pl-4"
-                      >
-                        <p className="mb-1.5 text-[11.5px] font-semibold text-muted">
-                          {t('detail.translated')}
-                        </p>
-                        <p className="whitespace-pre-line text-[14.5px] leading-[1.65] text-ink">
-                          {translatedAbstract}
-                        </p>
-                      </div>
-                    </div>
-                  )}
+                  <p className="whitespace-pre-line text-[15px] leading-[1.7] text-ink">
+                    {translatedAbstract}
+                  </p>
                 </TranslationStatusBlock>
                 {abstractState.status === 'ready' && !offlineAvailable && (
                   <p className="flex items-center gap-2 text-[12px] text-muted">
@@ -358,6 +288,8 @@ export default function ArticleDetail() {
                   </p>
                 )}
               </>
+            ) : (
+              <p className="whitespace-pre-line text-[15px] leading-[1.7] text-ink">{article.abstract}</p>
             )}
           </div>
         </div>

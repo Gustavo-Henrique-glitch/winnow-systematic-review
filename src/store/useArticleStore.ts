@@ -32,11 +32,14 @@ export type Filters = {
   sortBy: 'original' | 'title-asc' | 'title-desc' | 'year-asc' | 'year-desc';
 };
 
-/** Cached translation for one article's title/abstract in the current language. */
+/** Cached translation for one article's title/abstract/keywords in the current language. */
 export type ArticleTranslation = {
   title?: string;
   abstract?: string;
+  keywords?: string[];
 };
+
+export type TranslationField = 'title' | 'abstract' | 'keywords';
 
 /**
  * One undo step. `changes` holds every article whose mark changed in this
@@ -83,7 +86,7 @@ export type ArticleStore = {
   undo: () => void;
   navigateArticle: (direction: 'prev' | 'next', visibleArticles: Article[]) => void;
   setHasUnsavedMarks: (val: boolean) => void;
-  setTranslation: (articleId: string, field: 'title' | 'abstract', text: string) => void;
+  setTranslation: (articleId: string, field: TranslationField, text: string | string[]) => void;
   clearTranslations: () => void;
   clearAll: () => void;
 };
@@ -269,7 +272,7 @@ export const useArticleStore = create<ArticleStore>((set) => ({
       translationCache: {
         ...state.translationCache,
         [articleId]: { ...state.translationCache[articleId], [field]: text },
-      },
+      } as Record<string, ArticleTranslation>,
     })),
 
   clearTranslations: () => set({ translationCache: {} }),
