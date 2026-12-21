@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Затварајућа заграда \")\" нема одговарајућу \"(\"",
   "error.unclosedParen": "Отварајућа заграда \"(\" није затворена",
   "error.malformed": "Неисправан булов израз",
-  "error.invalidQuery": "Неправилан булов израз"
+  "error.invalidQuery": "Неправилан булов израз",
+  "settings.updates": "Ажурирања",
+  "settings.uninstall": "Деинсталирај Winnow",
+  "update.available": "Верзија {version} је доступна",
+  "update.download": "Преузми ажурирање",
+  "update.downloading": "Преузимање ажурирања {percent}%",
+  "update.ready": "Верзија {version} је спремна за инсталацију",
+  "update.restartAndInstall": "Поново покрени и инсталирај",
+  "update.downloadFromGitHub": "Преузми са GitHub",
+  "update.check": "Провери ажурирања",
+  "update.checking": "Провера ажурирања…",
+  "update.upToDate": "Имате најновију верзију",
+  "update.error": "Није могуће проверити ажурирања",
+  "update.confirmRestart": "Winnow ће се поново покренути да инсталира ажурирање. Несачуване ознаке ће бити изгубљене. Наставити?",
+  "uninstall.title": "Деинсталирати Winnow?",
+  "uninstall.body": "Ово уклања Winnow са овог рачунара. Извезени фајлови неће бити избрисани.",
+  "uninstall.confirm": "Деинсталирај",
+  "uninstall.error": "Није могуће покренути деинсталатер."
 }

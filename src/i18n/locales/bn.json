@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "বন্ধকরণ বন্ধনচিহ্ন \")\" এর সাথে মিলিত খোলার বন্ধনচিহ্ন \"(\" নেই",
   "error.unclosedParen": "খোলার বন্ধনচিহ্ন \"(\" বন্ধ করা হয়নি",
   "error.malformed": "ত্রুটিপূর্ণ বুলিয়ান প্রকাশ",
-  "error.invalidQuery": "অবৈধ বুলিয়ান প্রকাশ"
+  "error.invalidQuery": "অবৈধ বুলিয়ান প্রকাশ",
+  "settings.updates": "আপডেটগুলি",
+  "settings.uninstall": "Winnow আনইনস্টল করুন",
+  "update.available": "{version} ভার্সনটি পাওয়া যাচ্ছে",
+  "update.download": "আপডেট ডাউনলোড করুন",
+  "update.downloading": "আপডেট ডাউনলোড হচ্ছে {percent}%",
+  "update.ready": "{version} ভার্সনটি ইনস্টল করার জন্য প্রস্তুত",
+  "update.restartAndInstall": "রিস্টার্ট করুন এবং ইনস্টল করুন",
+  "update.downloadFromGitHub": "GitHub থেকে ডাউনলোড করুন",
+  "update.check": "আপডেটের জন্য চেক করুন",
+  "update.checking": "আপডেটের জন্য চেক করা হচ্ছে…",
+  "update.upToDate": "আপনার কাছে সর্বশেষ ভার্সনটি আছে",
+  "update.error": "আপডেটগুলি চেক করা যায়নি",
+  "update.confirmRestart": "আপডেট ইনস্টল করতে Winnow পুনরায় চালু হবে। সেভ না করা মার্কগুলি হারিয়ে যাবে। চালিয়ে যাবেন?",
+  "uninstall.title": "Winnow আনইনস্টল করবেন কি?",
+  "uninstall.body": "এটি এই কম্পিউটার থেকে Winnow সরিয়ে দেবে। আপনার এক্সপোর্ট করা ফাইলগুলি মুছে ফেলা হবে না।",
+  "uninstall.confirm": "আনইনস্টল করুন",
+  "uninstall.error": "আনইনস্টলার চালু করা যায়নি।"
 }

@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "القوس الإغلاق \")\" ليس له قوس مفتوح مطابق \"(\"",
   "error.unclosedParen": "القوس المفتوح \"(\" لم يتم إغلاقه",
   "error.malformed": "تعبير بولياني غير صالح",
-  "error.invalidQuery": "تعبير بولياني غير صحيح"
+  "error.invalidQuery": "تعبير بولياني غير صحيح",
+  "settings.updates": "التحديثات",
+  "settings.uninstall": "إلغاء تثبيت Winnow",
+  "update.available": "الإصدار {version} متاح",
+  "update.download": "تنزيل التحديث",
+  "update.downloading": "جارٍ تنزيل التحديث بنسبة {percent}%",
+  "update.ready": "الإصدار {version} جاهز للتثبيت",
+  "update.restartAndInstall": "إعادة التشغيل والتثبيت",
+  "update.downloadFromGitHub": "التنزيل من GitHub",
+  "update.check": "التحقق من وجود تحديثات",
+  "update.checking": "جارٍ البحث عن تحديثات...",
+  "update.upToDate": "لديك أحدث إصدار",
+  "update.error": "تعذّر التحقق من وجود تحديثات",
+  "update.confirmRestart": "ستتم إعادة تشغيل Winnow لتثبيت التحديث. ستُفقد العلامات غير المحفوظة. هل تريد المتابعة؟",
+  "uninstall.title": "هل تريد إلغاء تثبيت Winnow؟",
+  "uninstall.body": "سيؤدي هذا إلى إزالة Winnow من هذا الكمبيوتر. لن يتم حذف ملفاتك التي تم تصديرها.",
+  "uninstall.confirm": "إلغاء التثبيت",
+  "uninstall.error": "تعذّر بدء تشغيل أداة إلغاء التثبيت."
 }

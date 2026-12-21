@@ -7,18 +7,20 @@ import ExportModal from './components/ExportModal';
 import UnsavedWorkModal from './components/UnsavedWorkModal';
 import Onboarding from './components/Onboarding';
 import SettingsModal from './components/SettingsModal';
+import UpdateBanner from './components/UpdateBanner';
 import { useArticleStore, selectMarkedCount } from './store/useArticleStore';
 import { FilteredArticlesProvider, useFilteredArticlesContext } from './context/FilteredArticlesContext';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
+import { useUpdater } from './hooks/useUpdater';
 import { useI18n, type LanguageCode } from './i18n';
+import { APP_VERSION } from './version';
+import { hasCompletedOnboarding, markOnboardingCompleted } from './utils/onboarding';
 
-const ONBOARDING_KEY = 'winnow.onboarded';
-
-function hasCompletedOnboarding(): boolean {
+function shouldShowOnboarding(): boolean {
   try {
-    return window.localStorage.getItem(ONBOARDING_KEY) === '1';
+    return !hasCompletedOnboarding(window.localStorage, APP_VERSION);
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -31,7 +33,8 @@ export default function App() {
 }
 
 function AppContent() {
-  const { language, setLanguage } = useI18n();
+  const { language, setLanguage, t } = useI18n();
+  const updater = useUpdater();
   const hasUnsavedMarks = useArticleStore((s) => s.hasUnsavedMarks);
   const setHasUnsavedMarks = useArticleStore((s) => s.setHasUnsavedMarks);
   const clearTranslations = useArticleStore((s) => s.clearTranslations);
@@ -40,7 +43,7 @@ function AppContent() {
 
   const [isExitConfirmOpen, setIsExitConfirmOpen] = useState(false);
   const [isExitExportModalOpen, setIsExitExportModalOpen] = useState(false);
-  const [isOnboardingOpen, setIsOnboardingOpen] = useState(() => !hasCompletedOnboarding());
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState(shouldShowOnboarding);
   const [onboardingMode, setOnboardingMode] = useState<'firstRun' | 'tutorial'>('firstRun');
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
@@ -86,7 +89,7 @@ function AppContent() {
     if (onboardingMode === 'firstRun') {
       setLanguage(selectedLanguage);
       try {
-        window.localStorage.setItem(ONBOARDING_KEY, '1');
+        markOnboardingCompleted(window.localStorage, APP_VERSION);
       } catch {
         // Storage can be unavailable; onboarding simply shows again next launch.
       }
@@ -95,9 +98,22 @@ function AppContent() {
     setOnboardingMode('firstRun');
   };
 
+  const handleInstallUpdate = () => {
+    if (hasUnsavedMarks && markedCount > 0 && !window.confirm(t('update.confirmRestart'))) {
+      return;
+    }
+    updater.install();
+  };
+
   return (
     <div className="flex h-full w-full select-none flex-col overflow-hidden bg-canvas text-ink">
       <Header onOpenSettings={() => setIsSettingsOpen(true)} />
+      <UpdateBanner
+        status={updater.status}
+        onDownload={updater.download}
+        onInstall={handleInstallUpdate}
+        onOpenRelease={updater.openRelease}
+      />
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <FilterSidebar />
         <ArticleList />
@@ -112,6 +128,11 @@ function AppContent() {
             setOnboardingMode('tutorial');
             setIsOnboardingOpen(true);
           }}
+          updateStatus={updater.status}
+          onCheckUpdates={updater.check}
+          onDownloadUpdate={updater.download}
+          onInstallUpdate={handleInstallUpdate}
+          onOpenRelease={updater.openRelease}
         />
       )}
 

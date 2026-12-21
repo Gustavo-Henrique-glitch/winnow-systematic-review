@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "ပိတ် parenthesis \")\" သည် မတူညီသော \"(\" မပါဘူး",
   "error.unclosedParen": "ဖွင့် parenthesis \"(\" ကို မပိတ်ထား",
   "error.malformed": "အမှားဖြစ်သော boolean ဖော်ပြချက်",
-  "error.invalidQuery": "မမှန်ကန်သော boolean ဖော်ပြချက်"
+  "error.invalidQuery": "မမှန်ကန်သော boolean ဖော်ပြချက်",
+  "settings.updates": "အပ်ဒိတ်များ",
+  "settings.uninstall": "Winnow ကို ဖယ်ရှားရန်",
+  "update.available": "ဗားရှင်း {version} ရရှိနိုင်ပါပြီ",
+  "update.download": "အပ်ဒိတ်ကို ဒေါင်းလုဒ်လုပ်ရန်",
+  "update.downloading": "အပ်ဒိတ်ကို ဒေါင်းလုဒ်လုပ်နေသည် {percent}%",
+  "update.ready": "ဗားရှင်း {version} ထည့်သွင်းရန် အသင့်ဖြစ်ပါပြီ",
+  "update.restartAndInstall": "ပြန်လည်စတင်ပြီး ထည့်သွင်းရန်",
+  "update.downloadFromGitHub": "GitHub မှ ဒေါင်းလုဒ်လုပ်ရန်",
+  "update.check": "အပ်ဒိတ်များကို စစ်ဆေးရန်",
+  "update.checking": "အပ်ဒိတ်များကို စစ်ဆေးနေသည်…",
+  "update.upToDate": "သင်သည် နောက်ဆုံးဗားရှင်းကို အသုံးပြုနေပါသည်",
+  "update.error": "အပ်ဒိတ်များကို စစ်ဆေး၍မရပါ",
+  "update.confirmRestart": "အပ်ဒိတ်ကို ထည့်သွင်းရန် Winnow ပြန်လည်စတင်ပါမည်။ သိမ်းမထားသော အမှတ်အသားများ ပျောက်ဆုံးပါမည်။ ဆက်လုပ်မလား။",
+  "uninstall.title": "Winnow ကို ဖယ်ရှားမလား။",
+  "uninstall.body": "၎င်းသည် ဤကွန်ပျူတာမှ Winnow ကို ဖယ်ရှားပါမည်။ သင်ထုတ်ယူထားသော ဖိုင်များကို မဖျက်ပါ။",
+  "uninstall.confirm": "ဖယ်ရှားရန်",
+  "uninstall.error": "ဖယ်ရှားသည့်ပရိုဂရမ်ကို စတင်၍မရပါ။"
 }

@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Kapanış parantezi \")\" eşleşen \"(\" bulunamadı",
   "error.unclosedParen": "Açılış parantezi \"(\" kapatılmadı",
   "error.malformed": "Hatalı boolean ifadesi",
-  "error.invalidQuery": "Geçersiz boolean ifadesi"
+  "error.invalidQuery": "Geçersiz boolean ifadesi",
+  "settings.updates": "Güncellemeler",
+  "settings.uninstall": "Winnow'u kaldır",
+  "update.available": "{version} sürümü mevcut",
+  "update.download": "Güncellemeyi indir",
+  "update.downloading": "Güncelleme indiriliyor %{percent}",
+  "update.ready": "{version} sürümü yüklenmeye hazır",
+  "update.restartAndInstall": "Yeniden başlat ve yükle",
+  "update.downloadFromGitHub": "GitHub'dan indir",
+  "update.check": "Güncellemeleri denetle",
+  "update.checking": "Güncellemeler denetleniyor…",
+  "update.upToDate": "En son sürüme sahipsiniz",
+  "update.error": "Güncellemeler denetlenemedi",
+  "update.confirmRestart": "Winnow güncellemeyi yüklemek için yeniden başlatılacak. Kaydedilmemiş işaretler kaybolacak. Devam edilsin mi?",
+  "uninstall.title": "Winnow kaldırılsın mı?",
+  "uninstall.body": "Bu, Winnow'u bu bilgisayardan kaldırır. Dışa aktarılan dosyalarınız silinmez.",
+  "uninstall.confirm": "Kaldır",
+  "uninstall.error": "Kaldırıcı başlatılamadı."
 }

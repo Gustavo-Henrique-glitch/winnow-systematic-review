@@ -48,9 +48,11 @@ Go to the [latest release](https://github.com/Gustavo-Henrique-glitch/winnow-sys
 
 Shortcuts are disabled while the focus is in a text field.
 
-## Settings
+## Settings and updates
 
-Open the gear button in the top bar to change the language, read how translation works, or show the tutorial again.
+Open the gear button in the top bar to change the language, read how translation works, show the tutorial again, check for updates, or uninstall Winnow.
+
+Winnow checks GitHub Releases for a newer version at startup and shows a banner inside the app when one is available. Installed builds (Windows setup, `.deb`, `.rpm` and AppImage) can download and install the update without opening the browser. The portable Windows executable opens the release download page instead.
 
 ## Stack
 

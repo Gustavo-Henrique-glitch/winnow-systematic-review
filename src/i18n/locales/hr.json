@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Zatvorena zagrada \")\" nema odgovarajuću \"(\"",
   "error.unclosedParen": "Otvorena zagrada \"(\" nije zatvorena",
   "error.malformed": "Neispravan logički izraz",
-  "error.invalidQuery": "Nevažeći logički izraz"
+  "error.invalidQuery": "Nevažeći logički izraz",
+  "settings.updates": "Ažuriranja",
+  "settings.uninstall": "Deinstaliraj Winnow",
+  "update.available": "Verzija {version} je dostupna",
+  "update.download": "Preuzmi ažuriranje",
+  "update.downloading": "Preuzimanje ažuriranja {percent}%",
+  "update.ready": "Verzija {version} je spremna za instalaciju",
+  "update.restartAndInstall": "Ponovno pokreni i instaliraj",
+  "update.downloadFromGitHub": "Preuzmi s GitHuba",
+  "update.check": "Provjeri ažuriranja",
+  "update.checking": "Provjera ažuriranja…",
+  "update.upToDate": "Imate najnoviju verziju",
+  "update.error": "Nije moguće provjeriti ažuriranja",
+  "update.confirmRestart": "Winnow će se ponovno pokrenuti kako bi instalirao ažuriranje. Nespremljene oznake bit će izgubljene. Nastaviti?",
+  "uninstall.title": "Deinstalirati Winnow?",
+  "uninstall.body": "Ovo uklanja Winnow s ovog računala. Izvezene datoteke neće biti izbrisane.",
+  "uninstall.confirm": "Deinstaliraj",
+  "uninstall.error": "Nije moguće pokrenuti deinstalater."
 }

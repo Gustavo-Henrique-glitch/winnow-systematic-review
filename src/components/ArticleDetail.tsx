@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Languages, ExternalLink, Info, Loader2 } from 'lucide-react';
 import { useArticleStore } from '../store/useArticleStore';
 import { useFilteredArticlesContext } from '../context/FilteredArticlesContext';
@@ -53,6 +53,7 @@ export default function ArticleDetail() {
   } = useArticleTranslation(language);
 
   const [showTranslation, setShowTranslation] = useState(false);
+  const detailScrollRef = useRef<HTMLDivElement>(null);
 
   const article = visibleArticles.find((item) => item.id === selectedId);
   const currentStatus = article ? marks[article.id] || null : null;
@@ -61,6 +62,7 @@ export default function ArticleDetail() {
 
   useEffect(() => {
     setShowTranslation(false);
+    detailScrollRef.current?.scrollTo({ top: 0 });
   }, [selectedId, language]);
 
   const handleOpenDoi = (event: React.MouseEvent, doi: string) => {
@@ -163,7 +165,7 @@ export default function ArticleDetail() {
         )}
       </div>
 
-      <div className="flex-1 overflow-y-auto px-7 py-7">
+      <div ref={detailScrollRef} className="flex-1 overflow-y-auto px-7 py-7">
         <div className="mx-auto flex max-w-[760px] select-text flex-col gap-6">
           <div className="flex items-start gap-3">
             <h2 className="flex-1 font-serif text-[28px] font-medium leading-[1.22] tracking-tight text-ink">

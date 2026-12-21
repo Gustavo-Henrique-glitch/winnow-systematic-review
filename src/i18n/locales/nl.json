@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Sluitingshaakje \")\" heeft geen bijbehorende \"(\"",
   "error.unclosedParen": "Openingshaakje \"(\" werd niet gesloten",
   "error.malformed": "Verkeerd gevormde booleaanse expressie",
-  "error.invalidQuery": "Ongeldige booleaanse expressie"
+  "error.invalidQuery": "Ongeldige booleaanse expressie",
+  "settings.updates": "Updates",
+  "settings.uninstall": "Winnow verwijderen",
+  "update.available": "Versie {version} is beschikbaar",
+  "update.download": "Update downloaden",
+  "update.downloading": "Update downloaden {percent}%",
+  "update.ready": "Versie {version} is klaar om te installeren",
+  "update.restartAndInstall": "Opnieuw starten en installeren",
+  "update.downloadFromGitHub": "Downloaden van GitHub",
+  "update.check": "Controleren op updates",
+  "update.checking": "Controleren op updates…",
+  "update.upToDate": "Je hebt de nieuwste versie",
+  "update.error": "Kan niet controleren op updates",
+  "update.confirmRestart": "Winnow wordt opnieuw gestart om de update te installeren. Niet-opgeslagen markeringen gaan verloren. Doorgaan?",
+  "uninstall.title": "Winnow verwijderen?",
+  "uninstall.body": "Hiermee wordt Winnow van deze computer verwijderd. Je geëxporteerde bestanden worden niet verwijderd.",
+  "uninstall.confirm": "Verwijderen",
+  "uninstall.error": "Kan het verwijderprogramma niet starten."
 }

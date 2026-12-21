@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "क्लोजिंग कोष्टक \")\" ला मॅच करणारे \"(\" नाही",
   "error.unclosedParen": "ओपनिंग कोष्टक \"(\" बंद केलेले नाही",
   "error.malformed": "अपूर्ण बूलियन अभिव्यक्ती",
-  "error.invalidQuery": "अवैध बूलियन अभिव्यक्ती"
+  "error.invalidQuery": "अवैध बूलियन अभिव्यक्ती",
+  "settings.updates": "अद्यतने",
+  "settings.uninstall": "Winnow अनइंस्टॉल करा",
+  "update.available": "आवृत्ती {version} उपलब्ध आहे",
+  "update.download": "अद्यतन डाउनलोड करा",
+  "update.downloading": "अद्यतन डाउनलोड करत आहे {percent}%",
+  "update.ready": "आवृत्ती {version} इंस्टॉल करण्यासाठी तयार आहे",
+  "update.restartAndInstall": "पुन्हा सुरू करा आणि इंस्टॉल करा",
+  "update.downloadFromGitHub": "GitHub वरून डाउनलोड करा",
+  "update.check": "अद्यतने तपासा",
+  "update.checking": "अद्यतने तपासत आहे…",
+  "update.upToDate": "तुमच्याकडे नवीनतम आवृत्ती आहे",
+  "update.error": "अद्यतने तपासता आली नाहीत",
+  "update.confirmRestart": "अद्यतन इंस्टॉल करण्यासाठी Winnow पुन्हा सुरू होईल. जतन न केलेले मार्क गमावले जातील. सुरू ठेवायचे?",
+  "uninstall.title": "Winnow अनइंस्टॉल करायचे?",
+  "uninstall.body": "हे या संगणकावरून Winnow काढून टाकेल. तुम्ही निर्यात केलेल्या फाइल्स हटवल्या जाणार नाहीत.",
+  "uninstall.confirm": "अनइंस्टॉल करा",
+  "uninstall.error": "अनइंस्टॉलर सुरू करता आला नाही."
 }

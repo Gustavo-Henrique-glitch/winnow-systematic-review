@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "ቅንፍ መዝጊያ \")\" ምንም ተዛማጅ የለውም \"(\"",
   "error.unclosedParen": "ቅንፍ መክፈቻ \"(\" አልተዘጋም",
   "error.malformed": "የተበላሸ የቦሊያን አገላለጽ",
-  "error.invalidQuery": "ዋጋ የሌለው የ ቡሊያን አገላለጽ"
+  "error.invalidQuery": "ዋጋ የሌለው የ ቡሊያን አገላለጽ",
+  "settings.updates": "ዝመናዎች",
+  "settings.uninstall": "Winnowን ይuninstall ያድርጉ",
+  "update.available": "የ{version} ስሪት ይገኛል",
+  "update.download": "ዝመናውን ያውርዱ",
+  "update.downloading": "የ{percent}% ዝመና እየወረደ ነው",
+  "update.ready": "የ{version} ስሪት ለመጫን ዝግጁ ነው",
+  "update.restartAndInstall": "እንደገና ያስጀምሩ እና ይጫኑ",
+  "update.downloadFromGitHub": "ከGitHub ያውርዱ",
+  "update.check": "የዳ\\|_{{{\"\\n\"}}ል\\|_{{{\"\\n\"}}ዎችን ይፈትሹ",
+  "update.checking": "የዝመናዎችን መገኘት በመፈተሽ ላይ…",
+  "update.upToDate": "የቅርብ ጊዜውን ስሪት አግኝተዋል",
+  "update.error": "የዝመናዎችን መፈለግ አልተቻለም",
+  "update.confirmRestart": "Winnow ዝመናውን ለመጫን እንደገና ይጀመራል። ያልተቀመጡ ምልክቶች ይጠፋሉ። ይቀጥላሉ?",
+  "uninstall.title": "Winnowን ይuninstall ያድርጉ?",
+  "uninstall.body": "ይህ Winnowን ከዚህ ኮምፒውተር ያስወግዳል። የተላኩ ፋይሎችዎ አልተሰረዙም።",
+  "uninstall.confirm": "ማስወገድ",
+  "uninstall.error": "የማስወገጃ ፕሮግራሙን ማስጀመር አልተቻለም።"
 }

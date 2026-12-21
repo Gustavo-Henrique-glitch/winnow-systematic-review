@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "La parentesi chiusa \")\" non ha una corrispondente \"(\"",
   "error.unclosedParen": "La parentesi aperta \"(\" non è stata chiusa",
   "error.malformed": "Espressione booleana malformata",
-  "error.invalidQuery": "Espressione booleana non valida"
+  "error.invalidQuery": "Espressione booleana non valida",
+  "settings.updates": "Aggiornamenti",
+  "settings.uninstall": "Disinstalla Winnow",
+  "update.available": "La versione {version} è disponibile",
+  "update.download": "Scarica aggiornamento",
+  "update.downloading": "Scaricamento aggiornamento {percent}%",
+  "update.ready": "La versione {version} è pronta per l'installazione",
+  "update.restartAndInstall": "Riavvia e installa",
+  "update.downloadFromGitHub": "Scarica da GitHub",
+  "update.check": "Verifica aggiornamenti",
+  "update.checking": "Verifica degli aggiornamenti…",
+  "update.upToDate": "Hai l'ultima versione",
+  "update.error": "Impossibile verificare gli aggiornamenti",
+  "update.confirmRestart": "Winnow si riavvierà per installare l'aggiornamento. Le marcature non salvate andranno perse. Continuare?",
+  "uninstall.title": "Disinstallare Winnow?",
+  "uninstall.body": "Questo rimuove Winnow da questo computer. I file esportati non vengono eliminati.",
+  "uninstall.confirm": "Disinstalla",
+  "uninstall.error": "Impossibile avviare il disinstallatore."
 }

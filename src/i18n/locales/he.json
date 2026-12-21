@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "סוגר סוגריים \")\" אין לו \"(\" מתאים",
   "error.unclosedParen": "פותח סוגריים \"(\" לא נסגר",
   "error.malformed": "ביטוי בוליאני פגום",
-  "error.invalidQuery": "ביטוי בוליאני לא חוקי"
+  "error.invalidQuery": "ביטוי בוליאני לא חוקי",
+  "settings.updates": "עדכונים",
+  "settings.uninstall": "הסרת ההתקנה של Winnow",
+  "update.available": "גרסה {version} זמינה",
+  "update.download": "הורדת העדכון",
+  "update.downloading": "מוריד את העדכון {percent}%",
+  "update.ready": "גרסה {version} מוכנה להתקנה",
+  "update.restartAndInstall": "הפעלה מחדש והתקנה",
+  "update.downloadFromGitHub": "הורדה מ-GitHub",
+  "update.check": "חיפוש עדכונים",
+  "update.checking": "בודק אם יש עדכונים…",
+  "update.upToDate": "יש לכם את הגרסה העדכנית ביותר",
+  "update.error": "לא ניתן לבדוק אם קיימים עדכונים",
+  "update.confirmRestart": "Winnow תופעל מחדש כדי להתקין את העדכון. סימונים שלא נשמרו יאבדו. להמשיך?",
+  "uninstall.title": "להסיר את Winnow?",
+  "uninstall.body": "פעולה זו מסירה את Winnow ממחשב זה. הקבצים שייצאת לא יימחקו.",
+  "uninstall.confirm": "הסרת התקנה",
+  "uninstall.error": "לא ניתן היה להפעיל את תוכנית הסרת ההתקנה."
 }

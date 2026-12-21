@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "بند کرنے والا قوس \")\" کا کوئی میل کھانے والا \"(\" نہیں ہے",
   "error.unclosedParen": "کھولنے والا قوس \"(\" بند نہیں کیا گیا",
   "error.malformed": "خراب بُولین اظہار",
-  "error.invalidQuery": "غلط بُولین اظہار"
+  "error.invalidQuery": "غلط بُولین اظہار",
+  "settings.updates": "اپ ڈیٹس",
+  "settings.uninstall": "Winnow کو ان انسٹال کریں",
+  "update.available": "ورژن {version} دستیاب ہے",
+  "update.download": "اپ ڈیٹ ڈاؤن لوڈ کریں",
+  "update.downloading": "اپ ڈیٹ ڈاؤن لوڈ ہو رہی ہے {percent}%",
+  "update.ready": "ورژن {version} انسٹال کے لیے تیار ہے",
+  "update.restartAndInstall": "دوبارہ شروع کریں اور انسٹال کریں",
+  "update.downloadFromGitHub": "GitHub سے ڈاؤن لوڈ کریں",
+  "update.check": "اپ ڈیٹس چیک کریں",
+  "update.checking": "اپ ڈیٹس چیک ہو رہی ہیں…",
+  "update.upToDate": "آپ کے پاس تازہ ترین ورژن ہے",
+  "update.error": "اپ ڈیٹس چیک نہیں ہو سکیں",
+  "update.confirmRestart": "Winnow اپ ڈیٹ انسٹال کرنے کے لیے دوبارہ شروع ہوگا۔ غیر محفوظ شدہ نشانات ضائع ہو جائیں گے۔ جاری رکھیں؟",
+  "uninstall.title": "Winnow کو ان انسٹال کریں؟",
+  "uninstall.body": "یہ اس کمپیوٹر سے Winnow کو ہٹا دے گا۔ آپ کی ایکسپورٹ کردہ فائلیں حذف نہیں ہوں گی۔",
+  "uninstall.confirm": "ان انسٹال کریں",
+  "uninstall.error": "ان انسٹالر شروع نہیں ہو سکا۔"
 }

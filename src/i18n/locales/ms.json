@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Tutup kurungan \")\" tiada padanan \"(\"",
   "error.unclosedParen": "Buka kurungan \"(\" tidak ditutup",
   "error.malformed": "Ungkapan boolean yang salah bentuk",
-  "error.invalidQuery": "Ungkapan boolean tidak sah"
+  "error.invalidQuery": "Ungkapan boolean tidak sah",
+  "settings.updates": "Kemas kini",
+  "settings.uninstall": "Nyahpasang Winnow",
+  "update.available": "Versi {version} tersedia",
+  "update.download": "Muat turun kemas kini",
+  "update.downloading": "Memuat turun kemas kini {percent}%",
+  "update.ready": "Versi {version} sedia untuk dipasang",
+  "update.restartAndInstall": "Mulakan semula dan pasang",
+  "update.downloadFromGitHub": "Muat turun daripada GitHub",
+  "update.check": "Semak kemas kini",
+  "update.checking": "Menyemak kemas kini…",
+  "update.upToDate": "Anda mempunyai versi terkini",
+  "update.error": "Tidak dapat menyemak kemas kini",
+  "update.confirmRestart": "Winnow akan dimulakan semula untuk memasang kemas kini. Tanda yang tidak disimpan akan hilang. Teruskan?",
+  "uninstall.title": "Nyahpasang Winnow?",
+  "uninstall.body": "Ini akan mengalih keluar Winnow daripada komputer ini. Fail yang dieksport tidak dipadam.",
+  "uninstall.confirm": "Nyahpasang",
+  "uninstall.error": "Tidak dapat memulakan penyahpasang."
 }

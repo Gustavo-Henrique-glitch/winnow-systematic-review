@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Ang nagsasara na panaklong \")\" ay walang katugmang \"(\"",
   "error.unclosedParen": "Ang pagbubukas na panaklong \"(\" ay hindi naisara",
   "error.malformed": "Di-wastong pahayag na boolean",
-  "error.invalidQuery": "Di-wastong pahayag na boolean"
+  "error.invalidQuery": "Di-wastong pahayag na boolean",
+  "settings.updates": "Mga update",
+  "settings.uninstall": "I-uninstall ang Winnow",
+  "update.available": "Available ang bersyon {version}",
+  "update.download": "I-download ang update",
+  "update.downloading": "Dina-download ang update {percent}%",
+  "update.ready": "Handa nang i-install ang bersyon {version}",
+  "update.restartAndInstall": "I-restart at i-install",
+  "update.downloadFromGitHub": "I-download mula sa GitHub",
+  "update.check": "Suriin ang mga update",
+  "update.checking": "Sinusuri ang mga update…",
+  "update.upToDate": "Nasa pinakabagong bersyon ka na",
+  "update.error": "Hindi masuri ang mga update",
+  "update.confirmRestart": "Mag-restart ang Winnow para i-install ang update. Mawawala ang mga hindi na-save na marka. Magpatuloy?",
+  "uninstall.title": "I-uninstall ang Winnow?",
+  "uninstall.body": "Aalisin nito ang Winnow sa computer na ito. Hindi tatanggalin ang mga na-export mong file.",
+  "uninstall.confirm": "I-uninstall",
+  "uninstall.error": "Hindi masimulan ang uninstaller."
 }

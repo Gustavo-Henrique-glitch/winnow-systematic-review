@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Tanda kurung tutup \")\" tidak memiliki tanda kurung buka \"(\"",
   "error.unclosedParen": "Tanda kurung buka \"(\" tidak ditutup",
   "error.malformed": "Ekspresi boolean tidak terbentuk dengan benar",
-  "error.invalidQuery": "Ekspresi boolean tidak valid"
+  "error.invalidQuery": "Ekspresi boolean tidak valid",
+  "settings.updates": "Pembaruan",
+  "settings.uninstall": "Hapus instalan Winnow",
+  "update.available": "Versi {version} tersedia",
+  "update.download": "Unduh pembaruan",
+  "update.downloading": "Mengunduh pembaruan {percent}%",
+  "update.ready": "Versi {version} siap dipasang",
+  "update.restartAndInstall": "Mulai ulang dan pasang",
+  "update.downloadFromGitHub": "Unduh dari GitHub",
+  "update.check": "Periksa pembaruan",
+  "update.checking": "Memeriksa pembaruan…",
+  "update.upToDate": "Anda sudah menggunakan versi terbaru",
+  "update.error": "Tidak dapat memeriksa pembaruan",
+  "update.confirmRestart": "Winnow akan dimulai ulang untuk memasang pembaruan. Tanda yang belum disimpan akan hilang. Lanjutkan?",
+  "uninstall.title": "Hapus instalan Winnow?",
+  "uninstall.body": "Ini akan menghapus Winnow dari komputer ini. File yang Anda ekspor tidak dihapus.",
+  "uninstall.confirm": "Hapus instalan",
+  "uninstall.error": "Tidak dapat memulai penghapus instalasi."
 }

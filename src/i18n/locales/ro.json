@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Paranteza închisă \")\" nu are o paranteză deschisă \"(\"",
   "error.unclosedParen": "Paranteza deschisă \"(\" nu a fost închisă",
   "error.malformed": "Expresie booleană incorectă",
-  "error.invalidQuery": "Expresie booleană invalidă"
+  "error.invalidQuery": "Expresie booleană invalidă",
+  "settings.updates": "Actualizări",
+  "settings.uninstall": "Dezinstalează Winnow",
+  "update.available": "Versiunea {version} este disponibilă",
+  "update.download": "Descarcă actualizarea",
+  "update.downloading": "Se descarcă actualizarea {percent}%",
+  "update.ready": "Versiunea {version} este gata de instalare",
+  "update.restartAndInstall": "Repornește și instalează",
+  "update.downloadFromGitHub": "Descarcă de pe GitHub",
+  "update.check": "Verifică actualizările",
+  "update.checking": "Se verifică actualizările…",
+  "update.upToDate": "Ai cea mai recentă versiune",
+  "update.error": "Nu s-au putut verifica actualizările",
+  "update.confirmRestart": "Winnow va reporni pentru a instala actualizarea. Marcajele nesalvate vor fi pierdute. Continui?",
+  "uninstall.title": "Dezinstalezi Winnow?",
+  "uninstall.body": "Acest lucru elimină Winnow de pe acest computer. Fișierele exportate nu sunt șterse.",
+  "uninstall.confirm": "Dezinstalează",
+  "uninstall.error": "Nu s-a putut porni dezinstalatorul."
 }

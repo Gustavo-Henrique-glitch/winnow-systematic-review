@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "మూసే కండాక్షన్ \")\" కి సరిపడిన \"(\" లేదు",
   "error.unclosedParen": "తెరవడిన కండాక్షన్ \"(\" మూసబడవలసింది",
   "error.malformed": "తప్పుగా రూపొందించిన బూలియన్ వ్యక్తీకరణ",
-  "error.invalidQuery": "చెల్లని బూలియన్ వ్యక్తీకరణ"
+  "error.invalidQuery": "చెల్లని బూలియన్ వ్యక్తీకరణ",
+  "settings.updates": "నవీకరణలు",
+  "settings.uninstall": "Winnowని అన్ఇన్స్టాల్ చేయండి",
+  "update.available": "వెర్షన్ {version} అందుబాటులో ఉంది",
+  "update.download": "నవీకరణను డౌన్లోడ్ చేయండి",
+  "update.downloading": "నవీకరణ డౌన్లోడ్ అవుతోంది {percent}%",
+  "update.ready": "వెర్షన్ {version} ఇన్స్టాల్ చేయడానికి సిద్ధంగా ఉంది",
+  "update.restartAndInstall": "రీస్టార్ట్ చేసి ఇన్స్టాల్ చేయండి",
+  "update.downloadFromGitHub": "GitHub నుండి డౌన్లోడ్ చేయండి",
+  "update.check": "నవీకరణల కోసం తనిఖీ చేయండి",
+  "update.checking": "నవీకరణల కోసం తనిఖీ చేస్తోంది…",
+  "update.upToDate": "మీరు తాజా వెర్షన్ను కలిగి ఉన్నారు",
+  "update.error": "నవీకరణలను తనిఖీ చేయడం సాధ్యపడలేదు",
+  "update.confirmRestart": "నవీకరణను ఇన్స్టాల్ చేయడానికి Winnow రీస్టార్ట్ అవుతుంది. సేవ్ చేయని గుర్తులు పోతాయి. కొనసాగించాలా?",
+  "uninstall.title": "Winnowని అన్ఇన్స్టాల్ చేయాలా?",
+  "uninstall.body": "ఇది ఈ కంప్యూటర్ నుండి Winnowని తొలగిస్తుంది. మీరు ఎగుమతి చేసిన ఫైల్లు తొలగించబడవు.",
+  "uninstall.confirm": "అన్ఇన్స్టాల్ చేయండి",
+  "uninstall.error": "అన్ఇన్స్టాలర్ను ప్రారంభించడం సాధ్యపడలేదు."
 }

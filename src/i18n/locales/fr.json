@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "La parenthèse fermante \")\" n'a pas de parenthèse ouvrante correspondante \"(\"",
   "error.unclosedParen": "La parenthèse ouvrante \"(\" n'a pas été fermée",
   "error.malformed": "Expression booléenne mal formée",
-  "error.invalidQuery": "Expression booléenne invalide"
+  "error.invalidQuery": "Expression booléenne invalide",
+  "settings.updates": "Mises à jour",
+  "settings.uninstall": "Désinstaller Winnow",
+  "update.available": "La version {version} est disponible",
+  "update.download": "Télécharger la mise à jour",
+  "update.downloading": "Téléchargement de la mise à jour {percent} %",
+  "update.ready": "La version {version} est prête à être installée",
+  "update.restartAndInstall": "Redémarrer et installer",
+  "update.downloadFromGitHub": "Télécharger depuis GitHub",
+  "update.check": "Rechercher les mises à jour",
+  "update.checking": "Recherche de mises à jour…",
+  "update.upToDate": "Vous disposez de la dernière version",
+  "update.error": "Impossible de rechercher les mises à jour",
+  "update.confirmRestart": "Winnow va redémarrer pour installer la mise à jour. Les marques non enregistrées seront perdues. Voulez-vous continuer ?",
+  "uninstall.title": "Désinstaller Winnow ?",
+  "uninstall.body": "Cette action supprime Winnow de cet ordinateur. Vos fichiers exportés ne sont pas supprimés.",
+  "uninstall.confirm": "Désinstaller",
+  "uninstall.error": "Impossible de lancer le programme de désinstallation."
 }

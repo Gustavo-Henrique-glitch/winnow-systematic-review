@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "วงเล็บปิด \")\" ไม่มีวงเล็บเปิดที่ตรงกัน \"(\"",
   "error.unclosedParen": "วงเล็บเปิด \"(\" ไม่ได้ถูกปิด",
   "error.malformed": "นิพจน์บูลีนผิดรูป",
-  "error.invalidQuery": "นิพจน์บูลีนไม่ถูกต้อง"
+  "error.invalidQuery": "นิพจน์บูลีนไม่ถูกต้อง",
+  "settings.updates": "การอัปเดต",
+  "settings.uninstall": "ถอนการติดตั้ง Winnow",
+  "update.available": "มีเวอร์ชัน {version} ให้ใช้งาน",
+  "update.download": "ดาวน์โหลดการอัปเดต",
+  "update.downloading": "กำลังดาวน์โหลดการอัปเดต {percent}%",
+  "update.ready": "เวอร์ชัน {version} พร้อมติดตั้งแล้ว",
+  "update.restartAndInstall": "รีสตาร์ทและติดตั้ง",
+  "update.downloadFromGitHub": "ดาวน์โหลดจาก GitHub",
+  "update.check": "ตรวจสอบการอัปเดต",
+  "update.checking": "กำลังตรวจสอบการอัปเดต…",
+  "update.upToDate": "คุณใช้เวอร์ชันล่าสุดอยู่แล้ว",
+  "update.error": "ไม่สามารถตรวจสอบการอัปเดตได้",
+  "update.confirmRestart": "Winnow จะรีสตาร์ทเพื่อติดตั้งการอัปเดต เครื่องหมายที่ยังไม่ได้บันทึกจะหายไป ดำเนินการต่อหรือไม่",
+  "uninstall.title": "ถอนการติดตั้ง Winnow?",
+  "uninstall.body": "การดำเนินการนี้จะลบ Winnow ออกจากคอมพิวเตอร์นี้ ไฟล์ที่คุณส่งออกจะไม่ถูกลบ",
+  "uninstall.confirm": "ถอนการติดตั้ง",
+  "uninstall.error": "ไม่สามารถเริ่มโปรแกรมถอนการติดตั้งได้"
 }

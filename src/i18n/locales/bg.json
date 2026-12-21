@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Затварящата скоба \")\" няма съответстваща \"(\"",
   "error.unclosedParen": "Отварящата скоба \"(\" не беше затворена",
   "error.malformed": "Невалиден булев израз",
-  "error.invalidQuery": "Невалиден булев израз"
+  "error.invalidQuery": "Невалиден булев израз",
+  "settings.updates": "Актуализации",
+  "settings.uninstall": "Деинсталиране на Winnow",
+  "update.available": "Налична е версия {version}",
+  "update.download": "Изтегляне на актуализацията",
+  "update.downloading": "Изтегляне на актуализацията {percent}%",
+  "update.ready": "Версия {version} е готова за инсталиране",
+  "update.restartAndInstall": "Рестартиране и инсталиране",
+  "update.downloadFromGitHub": "Изтегляне от GitHub",
+  "update.check": "Проверка за актуализации",
+  "update.checking": "Проверка за актуализации…",
+  "update.upToDate": "Разполагате с най-новата версия",
+  "update.error": "Неуспешна проверка за актуализации",
+  "update.confirmRestart": "Winnow ще се рестартира, за да инсталира актуализацията. Незапазените отметки ще бъдат загубени. Ще продължите ли?",
+  "uninstall.title": "Деинсталиране на Winnow?",
+  "uninstall.body": "Това ще премахне Winnow от този компютър. Вашите експортирани файлове не се изтриват.",
+  "uninstall.confirm": "Деинсталиране",
+  "uninstall.error": "Неуспешно стартиране на програмата за деинсталиране."
 }

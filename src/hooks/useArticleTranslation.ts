@@ -3,6 +3,7 @@ import {
   translatorService,
   buildGoogleTranslateUrl,
   canTranslateOffline,
+  offlineRoute,
   translateOnline,
 } from '../services/translator';
 import { useArticleStore, type ArticleTranslation, type TranslationField } from '../store/useArticleStore';
@@ -59,25 +60,40 @@ export function useArticleTranslation(targetLanguage: string): TranslationHandle
   }, [targetLanguage]);
 
   const translateOffline = useCallback(async (text: string, from: string, to: string) => {
-    if (!translatorService.isReady(from, to)) {
-      setDownloadProgress({ current: 0, total: 1 });
-      try {
-        await translatorService.init(from, to, (current, total) =>
-          setDownloadProgress({ current, total }),
-        );
-      } finally {
-        setDownloadProgress(null);
-      }
+    const route = offlineRoute(from, to);
+    if (route.length === 0) {
+      throw new Error('No offline translation route for this language pair.');
     }
-    return translatorService.translate(text, from, to);
+
+    let result = text;
+    for (const leg of route) {
+      if (!translatorService.isReady(leg.from, leg.to)) {
+        setDownloadProgress({ current: 0, total: 1 });
+        try {
+          await translatorService.init(leg.from, leg.to, (current, total) =>
+            setDownloadProgress({ current, total }),
+          );
+        } finally {
+          setDownloadProgress(null);
+        }
+      }
+      result = await translatorService.translate(result, leg.from, leg.to);
+    }
+    return result;
   }, []);
 
   const translateText = useCallback(
     async (text: string, sourceLanguage: string | null) => {
       if (sourceLanguage && canTranslateOffline(sourceLanguage, targetLanguage)) {
-        return translateOffline(text, sourceLanguage, targetLanguage);
+        try {
+          return await translateOffline(text, sourceLanguage, targetLanguage);
+        } catch {
+          // Offline model failed: try the online translator instead of
+          // failing the whole field.
+          return translateOnline(text, targetLanguage, sourceLanguage);
+        }
       }
-      return translateOnline(text, targetLanguage);
+      return translateOnline(text, targetLanguage, sourceLanguage);
     },
     [targetLanguage, translateOffline],
   );
@@ -108,13 +124,31 @@ export function useArticleTranslation(targetLanguage: string): TranslationHandle
 
       try {
         if (field === 'keywords') {
-          const translated = await Promise.all(
-            article.keywords.map((keyword) => translateText(keyword, sourceLanguage)),
-          );
+          // One request at a time avoids rate limits on the online endpoint;
+          // a failed keyword keeps its original text instead of failing all.
+          const translated: string[] = [];
+          let failures = 0;
+          for (const keyword of article.keywords) {
+            const trimmed = keyword.trim();
+            if (!trimmed) {
+              translated.push(keyword);
+              continue;
+            }
+            try {
+              translated.push(await translateText(trimmed, sourceLanguage));
+            } catch {
+              failures += 1;
+              translated.push(keyword);
+            }
+          }
+          if (failures > 0 && failures === article.keywords.length) {
+            throw new Error('Could not translate the keywords.');
+          }
           setTranslation(article.id, 'keywords', translated);
         } else {
           const sourceText = field === 'title' ? article.title : article.abstract;
-          const translated = await translateText(sourceText, sourceLanguage);
+          const translated = (await translateText(sourceText, sourceLanguage)).trim();
+          if (!translated) throw new Error('Empty translation');
           setTranslation(article.id, field, translated);
         }
         setUseFallback(translatorService.shouldUseFallback());

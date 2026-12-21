@@ -35,7 +35,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: windows-installers
-          path: release/*.exe
+          path: |
+            release/*.exe
+            release/latest.yml
 
   build-linux:
     name: Build Linux AppImage
@@ -70,6 +72,7 @@ jobs:
             release/*.AppImage
             release/*.deb
             release/*.rpm
+            release/latest-linux.yml
 
   publish-release:
     name: Publish GitHub Release

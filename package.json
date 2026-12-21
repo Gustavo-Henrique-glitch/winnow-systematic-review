@@ -1,12 +1,16 @@
 {
   "name": "winnow",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "author": {
     "name": "Gustavo Henrique",
     "email": "Gustavo-Henrique-glitch@users.noreply.github.com"
   },
   "homepage": "https://github.com/Gustavo-Henrique-glitch/winnow-systematic-review",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Gustavo-Henrique-glitch/winnow-systematic-review.git"
+  },
   "desktopName": "winnow.desktop",
   "description": "Desktop app to screen and triage scientific articles: multi-format import/export, offline-first translation and keyboard-driven review",
   "license": "MIT",
@@ -36,6 +40,7 @@
   "dependencies": {
     "@mkljczk/bergamot-translator": "^0.4.16",
     "@tanstack/react-virtual": "^3.14.0",
+    "electron-updater": "^6.8.11",
     "franc-min": "^6.2.0",
     "lucide-react": "^0.500.0",
     "papaparse": "^5.5.0",
@@ -72,6 +77,13 @@
       "dist/**/*",
       "dist-electron/**/*",
       "package.json"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Gustavo-Henrique-glitch",
+        "repo": "winnow-systematic-review"
+      }
     ],
     "win": {
       "target": [
@@ -121,7 +133,7 @@
           ]
         }
       ],
-      "icon": "build/icon.png",
+      "icon": "build/icons",
       "category": "Office",
       "syncDesktopName": true,
       "executableName": "winnow",
@@ -140,10 +152,14 @@
       "artifactName": "Winnow-${version}-linux-${arch}.${ext}"
     },
     "deb": {
-      "artifactName": "Winnow-${version}-linux-amd64.deb"
+      "artifactName": "Winnow-${version}-linux-amd64.deb",
+      "afterInstall": "build/linux-after-install.sh",
+      "afterRemove": "build/linux-after-remove.sh"
     },
     "rpm": {
-      "artifactName": "Winnow-${version}-linux-x86_64.rpm"
+      "artifactName": "Winnow-${version}-linux-x86_64.rpm",
+      "afterInstall": "build/linux-after-install.sh",
+      "afterRemove": "build/linux-after-remove.sh"
     }
   }
 }

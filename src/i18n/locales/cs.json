@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Uzavírací závorka \")\" nemá odpovídající \"(\"",
   "error.unclosedParen": "Otevírací závorka \"(\" nebyla uzavřena",
   "error.malformed": "Chybný výraz typu boolean",
-  "error.invalidQuery": "Neplatný výraz typu boolean"
+  "error.invalidQuery": "Neplatný výraz typu boolean",
+  "settings.updates": "Aktualizace",
+  "settings.uninstall": "Odinstalovat Winnow",
+  "update.available": "K dispozici je verze {version}",
+  "update.download": "Stáhnout aktualizaci",
+  "update.downloading": "Stahování aktualizace {percent} %",
+  "update.ready": "Verze {version} je připravena k instalaci",
+  "update.restartAndInstall": "Restartovat a nainstalovat",
+  "update.downloadFromGitHub": "Stáhnout z GitHubu",
+  "update.check": "Zkontrolovat aktualizace",
+  "update.checking": "Probíhá kontrola aktualizací…",
+  "update.upToDate": "Máte nejnovější verzi",
+  "update.error": "Kontrolu aktualizací se nepodařilo provést",
+  "update.confirmRestart": "Winnow se restartuje, aby nainstaloval aktualizaci. Neuložené značky budou ztraceny. Chcete pokračovat?",
+  "uninstall.title": "Odinstalovat Winnow?",
+  "uninstall.body": "Tímto krokem odstraníte Winnow z tohoto počítače. Vaše exportované soubory nebudou odstraněny.",
+  "uninstall.confirm": "Odinstalovat",
+  "uninstall.error": "Odinstalátor se nepodařilo spustit."
 }

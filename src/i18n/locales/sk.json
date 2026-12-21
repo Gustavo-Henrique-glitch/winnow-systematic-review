@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Zatváracia zátvorka \")\" nemá zodpovedajúcu \"(\"",
   "error.unclosedParen": "Otváracia zátvorka \"(\" nebola zatvorená",
   "error.malformed": "Chybne vytvorený logický výraz",
-  "error.invalidQuery": "Neplatný logický výraz"
+  "error.invalidQuery": "Neplatný logický výraz",
+  "settings.updates": "Aktualizácie",
+  "settings.uninstall": "Odinštalovať Winnow",
+  "update.available": "Verzia {version} je dostupná",
+  "update.download": "Stiahnuť aktualizáciu",
+  "update.downloading": "Sťahuje sa aktualizácia {percent}%",
+  "update.ready": "Verzia {version} je pripravená na inštaláciu",
+  "update.restartAndInstall": "Reštartovať a nainštalovať",
+  "update.downloadFromGitHub": "Stiahnuť z GitHubu",
+  "update.check": "Skontrolovať aktualizácie",
+  "update.checking": "Kontrolujú sa aktualizácie…",
+  "update.upToDate": "Máte najnovšiu verziu",
+  "update.error": "Nepodarilo sa skontrolovať aktualizácie",
+  "update.confirmRestart": "Winnow sa reštartuje, aby nainštaloval aktualizáciu. Neuložené označenia sa stratia. Pokračovať?",
+  "uninstall.title": "Odinštalovať Winnow?",
+  "uninstall.body": "Tým sa Winnow odstráni z tohto počítača. Exportované súbory sa neodstránia.",
+  "uninstall.confirm": "Odinštalovať",
+  "uninstall.error": "Nepodarilo sa spustiť odinštalátor."
 }

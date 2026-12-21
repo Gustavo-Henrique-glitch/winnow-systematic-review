@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Lukket parentes \")\" har ingen matchende \"(\"",
   "error.unclosedParen": "Åben parentes \"(\" blev ikke lukket",
   "error.malformed": "Forkert formateret boolesk udtryk",
-  "error.invalidQuery": "Ugyldigt boolesk udtryk"
+  "error.invalidQuery": "Ugyldigt boolesk udtryk",
+  "settings.updates": "Opdateringer",
+  "settings.uninstall": "Afinstaller Winnow",
+  "update.available": "Version {version} er tilgængelig",
+  "update.download": "Download opdatering",
+  "update.downloading": "Downloader opdatering {percent} %",
+  "update.ready": "Version {version} er klar til installation",
+  "update.restartAndInstall": "Genstart og installer",
+  "update.downloadFromGitHub": "Download fra GitHub",
+  "update.check": "Søg efter opdateringer",
+  "update.checking": "Søger efter opdateringer ...",
+  "update.upToDate": "Du har den nyeste version",
+  "update.error": "Kunne ikke søge efter opdateringer",
+  "update.confirmRestart": "Winnow genstarter for at installere opdateringen. Ikke-gemte markeringer vil gå tabt. Vil du fortsætte?",
+  "uninstall.title": "Vil du afinstallere Winnow?",
+  "uninstall.body": "Dette fjerner Winnow fra denne computer. Dine eksporterede filer slettes ikke.",
+  "uninstall.confirm": "Afinstaller",
+  "uninstall.error": "Kunne ikke starte afinstallationsprogrammet."
 }

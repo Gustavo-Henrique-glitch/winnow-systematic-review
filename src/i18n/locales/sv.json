@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Stängande parentes \")\" har ingen matchande \"(\"",
   "error.unclosedParen": "Öppnande parentes \"(\" stängdes inte",
   "error.malformed": "Felaktigt booleskt uttryck",
-  "error.invalidQuery": "Ogiltigt booleskt uttryck"
+  "error.invalidQuery": "Ogiltigt booleskt uttryck",
+  "settings.updates": "Uppdateringar",
+  "settings.uninstall": "Avinstallera Winnow",
+  "update.available": "Version {version} är tillgänglig",
+  "update.download": "Ladda ner uppdatering",
+  "update.downloading": "Laddar ner uppdatering {percent}%",
+  "update.ready": "Version {version} är redo att installeras",
+  "update.restartAndInstall": "Starta om och installera",
+  "update.downloadFromGitHub": "Ladda ner från GitHub",
+  "update.check": "Sök efter uppdateringar",
+  "update.checking": "Söker efter uppdateringar…",
+  "update.upToDate": "Du har den senaste versionen",
+  "update.error": "Det gick inte att söka efter uppdateringar",
+  "update.confirmRestart": "Winnow startas om för att installera uppdateringen. Osparade markeringar går förlorade. Fortsätta?",
+  "uninstall.title": "Avinstallera Winnow?",
+  "uninstall.body": "Detta tar bort Winnow från den här datorn. Dina exporterade filer raderas inte.",
+  "uninstall.confirm": "Avinstallera",
+  "uninstall.error": "Det gick inte att starta avinstallationsprogrammet."
 }

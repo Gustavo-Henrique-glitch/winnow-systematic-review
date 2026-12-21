@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "ਬੰਦ ਕਰਨ ਵਾਲਾ ਕੋਸ਼ਿਕਾ \")\" ਦਾ ਕੋਈ ਮੇਲ ਖਾਣ ਵਾਲਾ \"(\" ਨਹੀਂ ਹੈ",
   "error.unclosedParen": "ਖੋਲ੍ਹਣ ਵਾਲਾ ਕੋਸ਼ਿਕਾ \"(\" ਬੰਦ ਨਹੀਂ ਕੀਤਾ ਗਿਆ",
   "error.malformed": "ਗਲਤ ਬੂਲੀਅਨ ਇਕ੍ਸਪ੍ਰੈਸ਼ਨ",
-  "error.invalidQuery": "ਅਵੈਧ ਬੂਲੀਅਨ ਇਕ੍ਸਪ੍ਰੈਸ਼ਨ"
+  "error.invalidQuery": "ਅਵੈਧ ਬੂਲੀਅਨ ਇਕ੍ਸਪ੍ਰੈਸ਼ਨ",
+  "settings.updates": "ਅੱਪਡੇਟ",
+  "settings.uninstall": "Winnow ਅਣਇੰਸਟਾਲ ਕਰੋ",
+  "update.available": "ਵਰਜਨ {version} ਉਪਲਬਧ ਹੈ",
+  "update.download": "ਅੱਪਡੇਟ ਡਾਊਨਲੋਡ ਕਰੋ",
+  "update.downloading": "ਅੱਪਡੇਟ ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ {percent}%",
+  "update.ready": "ਵਰਜਨ {version} ਇੰਸਟਾਲ ਕਰਨ ਲਈ ਤਿਆਰ ਹੈ",
+  "update.restartAndInstall": "ਦੁਬਾਰਾ ਸ਼ੁਰੂ ਕਰੋ ਅਤੇ ਇੰਸਟਾਲ ਕਰੋ",
+  "update.downloadFromGitHub": "GitHub ਤੋਂ ਡਾਊਨਲੋਡ ਕਰੋ",
+  "update.check": "ਅੱਪਡੇਟ ਦੀ ਜਾਂਚ ਕਰੋ",
+  "update.checking": "ਅੱਪਡੇਟ ਦੀ ਜਾਂਚ ਹੋ ਰਹੀ ਹੈ…",
+  "update.upToDate": "ਤੁਹਾਡੇ ਕੋਲ ਨਵੀਨਤਮ ਵਰਜਨ ਹੈ",
+  "update.error": "ਅੱਪਡੇਟ ਦੀ ਜਾਂਚ ਨਹੀਂ ਹੋ ਸਕੀ",
+  "update.confirmRestart": "ਅੱਪਡੇਟ ਇੰਸਟਾਲ ਕਰਨ ਲਈ Winnow ਦੁਬਾਰਾ ਸ਼ੁਰੂ ਹੋਵੇਗਾ। ਸੁਰੱਖਿਅਤ ਨਾ ਕੀਤੇ ਨਿਸ਼ਾਨ ਗੁੰਮ ਹੋ ਜਾਣਗੇ। ਜਾਰੀ ਰੱਖਣਾ ਹੈ?",
+  "uninstall.title": "Winnow ਅਣਇੰਸਟਾਲ ਕਰਨਾ ਹੈ?",
+  "uninstall.body": "ਇਹ ਇਸ ਕੰਪਿਊਟਰ ਤੋਂ Winnow ਨੂੰ ਹਟਾਏਗਾ। ਤੁਹਾਡੀਆਂ ਨਿਰਯਾਤ ਕੀਤੀਆਂ ਫ਼ਾਈਲਾਂ ਮਿਟਾਈਆਂ ਨਹੀਂ ਜਾਣਗੀਆਂ।",
+  "uninstall.confirm": "ਅਣਇੰਸਟਾਲ ਕਰੋ",
+  "uninstall.error": "ਅਣਇੰਸਟਾਲਰ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋ ਸਕਿਆ।"
 }

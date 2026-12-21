@@ -46,7 +46,7 @@ export default function ExportModal({ isOpen, onClose, onSuccess }: ExportModalP
   const currentSuggestedFileName = useMemo(() => {
     const base = customFileName.trim() || `${defaultBaseName}_selected`;
     const extension = `.${formatInfo.extension}`;
-    return base.endsWith(extension) ? base : `${base}${extension}`;
+    return base.toLowerCase().endsWith(extension) ? base : `${base}${extension}`;
   }, [customFileName, defaultBaseName, formatInfo.extension]);
 
   const exportItems = useMemo(() => {
@@ -67,7 +67,6 @@ export default function ExportModal({ isOpen, onClose, onSuccess }: ExportModalP
         const res = await window.electronAPI.saveFile({
           defaultName: currentSuggestedFileName,
           content,
-          filters: [{ name: t(formatInfo.labelKey), extensions: [formatInfo.extension] }],
         });
 
         if (res && !res.canceled) {

@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "ಮುಚ್ಚುವ ಕೋಷ್ಠಕವಿರುಗು ')' ಗೆ ಹೊಂದಿಕೆಯಾಗುವ ಶುರು ಕೋಷ್ಠಕ '(' ಇಲ್ಲ",
   "error.unclosedParen": "ತೊಡಗಿಸುವ ಕೋಷ್ಠಕ '(' ಮುಚ್ಚಲಾಗಿಲ್ಲ",
   "error.malformed": "ತಪ್ಪಾದ ಬುಲಿಯನ್ ಅಭಿವ್ಯಕ್ತಿ",
-  "error.invalidQuery": "ಅಮಾನ್ಯ ಬುಲಿಯನ್ ಅಭಿವ್ಯಕ್ತಿ"
+  "error.invalidQuery": "ಅಮಾನ್ಯ ಬುಲಿಯನ್ ಅಭಿವ್ಯಕ್ತಿ",
+  "settings.updates": "ನವೀಕರಣಗಳು",
+  "settings.uninstall": "Winnow ತೆಗೆದುಹಾಕಿ",
+  "update.available": "ಆವೃತ್ತಿ {version} ಲಭ್ಯವಿದೆ",
+  "update.download": "ನವೀಕರಣ ಡೌನ್ಲೋಡ್ ಮಾಡಿ",
+  "update.downloading": "ನವೀಕರಣ ಡೌನ್ಲೋಡ್ ಆಗುತ್ತಿದೆ {percent}%",
+  "update.ready": "ಆವೃತ್ತಿ {version} ಸ್ಥಾಪಿಸಲು ಸಿದ್ಧವಾಗಿದೆ",
+  "update.restartAndInstall": "ಮರುಪ್ರಾರಂಭಿಸಿ ಮತ್ತು ಸ್ಥಾಪಿಸಿ",
+  "update.downloadFromGitHub": "GitHub ನಿಂದ ಡೌನ್ಲೋಡ್ ಮಾಡಿ",
+  "update.check": "ನವೀಕರಣಗಳಿಗಾಗಿ ಪರಿಶೀಲಿಸಿ",
+  "update.checking": "ನವೀಕರಣಗಳಿಗಾಗಿ ಪರಿಶೀಲಿಸುತ್ತಿದೆ…",
+  "update.upToDate": "ನೀವು ಇತ್ತೀಚಿನ ಆವೃತ್ತಿಯನ್ನು ಹೊಂದಿದ್ದೀರಿ",
+  "update.error": "ನವೀಕರಣಗಳನ್ನು ಪರಿಶೀಲಿಸಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ",
+  "update.confirmRestart": "ನವೀಕರಣವನ್ನು ಸ್ಥಾಪಿಸಲು Winnow ಮರುಪ್ರಾರಂಭವಾಗುತ್ತದೆ. ಉಳಿಸದ ಗುರುತುಗಳು ಕಳೆದುಹೋಗುತ್ತವೆ. ಮುಂದುವರಿಯುವುದೇ?",
+  "uninstall.title": "Winnow ತೆಗೆದುಹಾಕುವುದೇ?",
+  "uninstall.body": "ಇದು ಈ ಕಂಪ್ಯೂಟರ್ನಿಂದ Winnow ಅನ್ನು ತೆಗೆದುಹಾಕುತ್ತದೆ. ನೀವು ರಫ್ತು ಮಾಡಿದ ಫೈಲ್ಗಳನ್ನು ಅಳಿಸಲಾಗುವುದಿಲ್ಲ.",
+  "uninstall.confirm": "ತೆಗೆದುಹಾಕಿ",
+  "uninstall.error": "ಅನ್ಇನ್ಸ್ಟಾಲರ್ ಪ್ರಾರಂಭಿಸಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ."
 }

@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "बन्द गर्नुपर्ने कोष्ठक \")\" को मेल खाने कोष्ठक \"(\" छैन",
   "error.unclosedParen": "खोलिएको कोष्ठक \"(\" बन्द गरिएको छैन",
   "error.malformed": "गलत बूलियन अभिव्यक्ति",
-  "error.invalidQuery": "अमान्य बूलियन अभिव्यक्ति"
+  "error.invalidQuery": "अमान्य बूलियन अभिव्यक्ति",
+  "settings.updates": "अपडेटहरू",
+  "settings.uninstall": "Winnow अनइन्स्टल गर्नुहोस्",
+  "update.available": "संस्करण {version} उपलब्ध छ",
+  "update.download": "अपडेट डाउनलोड गर्नुहोस्",
+  "update.downloading": "अपडेट डाउनलोड हुँदैछ {percent}%",
+  "update.ready": "संस्करण {version} इन्स्टल गर्न तयार छ",
+  "update.restartAndInstall": "पुनः सुरु गरी इन्स्टल गर्नुहोस्",
+  "update.downloadFromGitHub": "GitHub बाट डाउनलोड गर्नुहोस्",
+  "update.check": "अपडेटहरू जाँच गर्नुहोस्",
+  "update.checking": "अपडेटहरू जाँचिँदैछ…",
+  "update.upToDate": "तपाईंसँग नवीनतम संस्करण छ",
+  "update.error": "अपडेटहरू जाँच गर्न सकिएन",
+  "update.confirmRestart": "Winnow अपडेट इन्स्टल गर्न पुनः सुरु हुनेछ। नसुरक्षित गरिएका चिन्हहरू हराउनेछन्। जारी राख्ने?",
+  "uninstall.title": "Winnow अनइन्स्टल गर्ने?",
+  "uninstall.body": "यसले यो कम्प्युटरबाट Winnow हटाउँछ। तपाईंले निर्यात गरेका फाइलहरू मेटिँदैनन्।",
+  "uninstall.confirm": "अनइन्स्टल गर्नुहोस्",
+  "uninstall.error": "अनइन्स्टलर सुरु गर्न सकिएन।"
 }

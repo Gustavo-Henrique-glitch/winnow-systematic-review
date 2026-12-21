@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Zamykający nawias \")\" nie ma odpowiadającego \"(\"",
   "error.unclosedParen": "Otwierający nawias \"(\" nie został zamknięty",
   "error.malformed": "Nieprawidłowy wyrażenie logiczne",
-  "error.invalidQuery": "Niepoprawne wyrażenie logiczne"
+  "error.invalidQuery": "Niepoprawne wyrażenie logiczne",
+  "settings.updates": "Aktualizacje",
+  "settings.uninstall": "Odinstaluj Winnow",
+  "update.available": "Wersja {version} jest dostępna",
+  "update.download": "Pobierz aktualizację",
+  "update.downloading": "Pobieranie aktualizacji {percent}%",
+  "update.ready": "Wersja {version} jest gotowa do instalacji",
+  "update.restartAndInstall": "Uruchom ponownie i zainstaluj",
+  "update.downloadFromGitHub": "Pobierz z GitHub",
+  "update.check": "Sprawdź aktualizacje",
+  "update.checking": "Sprawdzanie aktualizacji…",
+  "update.upToDate": "Masz najnowszą wersję",
+  "update.error": "Nie można sprawdzić aktualizacji",
+  "update.confirmRestart": "Winnow uruchomi się ponownie, aby zainstalować aktualizację. Niezapisane oznaczenia zostaną utracone. Kontynuować?",
+  "uninstall.title": "Odinstalować Winnow?",
+  "uninstall.body": "Spowoduje to usunięcie Winnow z tego komputera. Wyeksportowane pliki nie zostaną usunięte.",
+  "uninstall.confirm": "Odinstaluj",
+  "uninstall.error": "Nie można uruchomić deinstalatora."
 }

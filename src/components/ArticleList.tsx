@@ -56,16 +56,23 @@ export default function ArticleList() {
   const virtualizer = useVirtualizer({
     count: visibleArticles.length,
     getScrollElement: () => parentRef.current,
-    estimateSize: () => 94,
+    estimateSize: () => 98,
     overscan: 5,
   });
 
   // `filters` is replaced with a new object on every filter action, so this
-  // scrolls the list back to the top on each change; selecting another
-  // article does not touch `filters` and does not reset the scroll.
+  // scrolls the list back to the top on each change.
   useEffect(() => {
     virtualizer.scrollToOffset(0);
   }, [filters, virtualizer]);
+
+  // Keep the selected article visible when marking or moving with arrows.
+  useEffect(() => {
+    if (!selectedId) return;
+    const index = visibleArticles.findIndex((article) => article.id === selectedId);
+    if (index === -1) return;
+    virtualizer.scrollToIndex(index, { align: 'auto' });
+  }, [selectedId, visibleArticles, virtualizer]);
 
   if (articles.length === 0) {
     return (
@@ -131,6 +138,8 @@ export default function ArticleList() {
             return (
               <div
                 key={article.id}
+                data-index={virtualRow.index}
+                ref={virtualizer.measureElement}
                 onClick={() => setSelectedId(article.id)}
                 style={{
                   position: 'absolute',

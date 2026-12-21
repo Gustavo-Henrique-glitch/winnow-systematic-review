@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "پرانتز بسته \")\" همتایی برای \"(\" ندارد",
   "error.unclosedParen": "پرانتز باز \"(\" بسته نشده است",
   "error.malformed": "عبارت بولی نادرست",
-  "error.invalidQuery": "عبارت بولی نامعتبر"
+  "error.invalidQuery": "عبارت بولی نامعتبر",
+  "settings.updates": "به‌روزرسانی‌ها",
+  "settings.uninstall": "Winnow را حذف کنید",
+  "update.available": "نسخه {version} در دسترس است",
+  "update.download": "دانلود به‌روزرسانی",
+  "update.downloading": "در حال دانلود به‌روزرسانی {percent}%",
+  "update.ready": "نسخه {version} آماده نصب است",
+  "update.restartAndInstall": "راه‌اندازی مجدد و نصب",
+  "update.downloadFromGitHub": "دانلود از GitHub",
+  "update.check": "بررسی به‌روزرسانی‌ها",
+  "update.checking": "در حال بررسی به‌روزرسانی‌ها…",
+  "update.upToDate": "شما آخرین نسخه را دارید",
+  "update.error": "بررسی به‌روزرسانی‌ها امکان‌پذیر نبود",
+  "update.confirmRestart": "Winnow برای نصب به‌روزرسانی مجدداً راه‌اندازی خواهد شد. علامت‌های ذخیره نشده از بین خواهند رفت. ادامه می‌دهید؟",
+  "uninstall.title": "Winnow حذف شود؟",
+  "uninstall.body": "این کار Winnow را از این رایانه حذف می‌کند. فایل‌های صادر شده شما حذف نمی‌شوند.",
+  "uninstall.confirm": "حذف نصب",
+  "uninstall.error": "برنامه حذف نصب راه‌اندازی نشد."
 }

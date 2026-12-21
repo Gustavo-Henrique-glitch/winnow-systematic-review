@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Tanda kurung tutup \")\" ora duwe tanda kurung buka \"(\" sing cocog",
   "error.unclosedParen": "Tandha kurung bukaan \"(\" ora ditutup",
   "error.malformed": "Ekspresi boolean sing ora bener",
-  "error.invalidQuery": "Ekspresi boolean ora valid"
+  "error.invalidQuery": "Ekspresi boolean ora valid",
+  "settings.updates": "Nganyari",
+  "settings.uninstall": "Busak instalasi Winnow",
+  "update.available": "Versi {version} kasedhiya",
+  "update.download": "Undhuh nganyari",
+  "update.downloading": "Ngundhuh nganyari {percent}%",
+  "update.ready": "Versi {version} wis siyap diinstal",
+  "update.restartAndInstall": "Wiwiti maneh lan instal",
+  "update.downloadFromGitHub": "Undhuh saka GitHub",
+  "update.check": "Priksa nganyari",
+  "update.checking": "Priksa nganyari…",
+  "update.upToDate": "Sampeyan wis duwe versi paling anyar",
+  "update.error": "Ora bisa priksa nganyari",
+  "update.confirmRestart": "Winnow bakal miwiti maneh kanggo nginstal nganyari. Tandha sing durung disimpen bakal ilang. Terusake?",
+  "uninstall.title": "Busak instalasi Winnow?",
+  "uninstall.body": "Iki mbusak Winnow saka komputer iki. File sing diekspor ora bakal dibusak.",
+  "uninstall.confirm": "Busak instalasi",
+  "uninstall.error": "Ora bisa miwiti pambusak instalasi."
 }

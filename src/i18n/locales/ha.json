@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Rufe batun ')' ba shi da daidaitaccen '('",
   "error.unclosedParen": "Buɗe baka '(' ba a rufe ba",
   "error.malformed": "Ƙaddarar boolean da ba daidai ba",
-  "error.invalidQuery": "Ƙaddarar boolean mara inganci"
+  "error.invalidQuery": "Ƙaddarar boolean mara inganci",
+  "settings.updates": "Sabuntawa",
+  "settings.uninstall": "Cire Winnow",
+  "update.available": "Sigar {version} tana nan",
+  "update.download": "Sauke sabuntawa",
+  "update.downloading": "Ana sauke sabuntawa {percent}%",
+  "update.ready": "Sigar {version} a shirye take don shigarwa",
+  "update.restartAndInstall": "Sake farawa da shigarwa",
+  "update.downloadFromGitHub": "Zazzagewa daga GitHub",
+  "update.check": "Duba sabuntawa",
+  "update.checking": "Ana bincika sabuntawa…",
+  "update.upToDate": "Kuna da sabon sigar",
+  "update.error": "Ba a iya bincika sabuntawa ba",
+  "update.confirmRestart": "Winnow za ta sake farawa don shigar da sabuntawar. Za a rasa alamomin da ba a adana ba. Za a ci gaba?",
+  "uninstall.title": "A cire Winnow?",
+  "uninstall.body": "Wannan yana cire Winnow daga wannan kwamfutar. Ba a share fayilolinka da aka fitar ba.",
+  "uninstall.confirm": "Cire shigarwa",
+  "uninstall.error": "Ba a iya fara shirin cirewa ba."
 }

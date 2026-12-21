@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Sulkeva sulku \")\" ei vastaa avaavaa \"(\"",
   "error.unclosedParen": "Avaavaa sulkua \"(\" ei suljettu",
   "error.malformed": "Virheellinen boolean-lauseke",
-  "error.invalidQuery": "Virheellinen boolean-lauseke"
+  "error.invalidQuery": "Virheellinen boolean-lauseke",
+  "settings.updates": "Päivitykset",
+  "settings.uninstall": "Poista Winnow asennus",
+  "update.available": "Versio {version} on saatavilla",
+  "update.download": "Lataa päivitys",
+  "update.downloading": "Ladataan päivitystä {percent} %",
+  "update.ready": "Versio {version} on valmis asennettavaksi",
+  "update.restartAndInstall": "Käynnistä uudelleen ja asenna",
+  "update.downloadFromGitHub": "Lataa GitHubista",
+  "update.check": "Tarkista päivitykset",
+  "update.checking": "Etsitään päivityksiä…",
+  "update.upToDate": "Sinulla on uusin versio",
+  "update.error": "Päivityksiä ei voitu tarkistaa",
+  "update.confirmRestart": "Winnow käynnistyy uudelleen päivityksen asentamiseksi. Tallentamattomat merkinnät menetetään. Jatketaanko?",
+  "uninstall.title": "Poistetaanko Winnow?",
+  "uninstall.body": "Tämä poistaa Winnow:n tältä tietokoneelta. Vientiäsi ei poisteta.",
+  "uninstall.confirm": "Poista asennus",
+  "uninstall.error": "Asennuksenpoisto-ohjelmaa ei voitu käynnistää."
 }

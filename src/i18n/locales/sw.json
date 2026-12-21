@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Parenthesis ya kufunga \")\" haina \"(\" inayolingana",
   "error.unclosedParen": "Parenthesis ya kufungua \"(\" haijafungwa",
   "error.malformed": "Usemi wa boolean usio sahihi",
-  "error.invalidQuery": "Usemi wa boolean usio halali"
+  "error.invalidQuery": "Usemi wa boolean usio halali",
+  "settings.updates": "Masasisho",
+  "settings.uninstall": "Ondoa Winnow",
+  "update.available": "Toleo {version} linapatikana",
+  "update.download": "Pakua sasisho",
+  "update.downloading": "Inapakua sasisho {percent}%",
+  "update.ready": "Toleo {version} liko tayari kusakinishwa",
+  "update.restartAndInstall": "Anzisha upya na usakinishe",
+  "update.downloadFromGitHub": "Pakua kutoka GitHub",
+  "update.check": "Angalia masasisho",
+  "update.checking": "Inaangalia masasisho…",
+  "update.upToDate": "Una toleo jipya zaidi",
+  "update.error": "Imeshindwa kuangalia masasisho",
+  "update.confirmRestart": "Winnow itaanzisha upya ili kusakinisha sasisho. Alama ambazo hazijahifadhiwa zitapotea. Uendelee?",
+  "uninstall.title": "Ondoa Winnow?",
+  "uninstall.body": "Hii inaondoa Winnow kwenye kompyuta hii. Faili zako zilizohamishwa hazitafutwi.",
+  "uninstall.confirm": "Ondoa",
+  "uninstall.error": "Imeshindwa kuanzisha kisakinishi cha kuondoa."
 }

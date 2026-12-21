@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Lukkende parentes \")\" har ingen matchende \"(\"",
   "error.unclosedParen": "Åpnende parentes \"(\" ble ikke lukket",
   "error.malformed": "Feilformet boolsk uttrykk",
-  "error.invalidQuery": "Ugyldig boolsk uttrykk"
+  "error.invalidQuery": "Ugyldig boolsk uttrykk",
+  "settings.updates": "Oppdateringer",
+  "settings.uninstall": "Avinstaller Winnow",
+  "update.available": "Versjon {version} er tilgjengelig",
+  "update.download": "Last ned oppdatering",
+  "update.downloading": "Laster ned oppdatering {percent}%",
+  "update.ready": "Versjon {version} er klar til å installeres",
+  "update.restartAndInstall": "Start på nytt og installer",
+  "update.downloadFromGitHub": "Last ned fra GitHub",
+  "update.check": "Se etter oppdateringer",
+  "update.checking": "Ser etter oppdateringer…",
+  "update.upToDate": "Du har den nyeste versjonen",
+  "update.error": "Kunne ikke se etter oppdateringer",
+  "update.confirmRestart": "Winnow starter på nytt for å installere oppdateringen. Ulagrede markeringer går tapt. Fortsette?",
+  "uninstall.title": "Avinstaller Winnow?",
+  "uninstall.body": "Dette fjerner Winnow fra denne datamaskinen. Eksporterte filer slettes ikke.",
+  "uninstall.confirm": "Avinstaller",
+  "uninstall.error": "Kunne ikke starte avinstalleringsprogrammet."
 }

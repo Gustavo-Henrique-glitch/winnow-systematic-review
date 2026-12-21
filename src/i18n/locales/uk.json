@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Закриваюча дужка \")\" не має відповідної \"(\"",
   "error.unclosedParen": "Відкриваюча дужка \"(\" не була закрита",
   "error.malformed": "Неправильний булевий вираз",
-  "error.invalidQuery": "Неприпустимий булевий вираз"
+  "error.invalidQuery": "Неприпустимий булевий вираз",
+  "settings.updates": "Оновлення",
+  "settings.uninstall": "Видалити Winnow",
+  "update.available": "Доступна версія {version}",
+  "update.download": "Завантажити оновлення",
+  "update.downloading": "Завантаження оновлення {percent}%",
+  "update.ready": "Версія {version} готова до встановлення",
+  "update.restartAndInstall": "Перезапустити й встановити",
+  "update.downloadFromGitHub": "Завантажити з GitHub",
+  "update.check": "Перевірити оновлення",
+  "update.checking": "Перевірка оновлень…",
+  "update.upToDate": "У вас остання версія",
+  "update.error": "Не вдалося перевірити оновлення",
+  "update.confirmRestart": "Winnow перезапуститься, щоб установити оновлення. Незбережені позначки буде втрачено. Продовжити?",
+  "uninstall.title": "Видалити Winnow?",
+  "uninstall.body": "Winnow буде видалено з цього комп'ютера. Експортовані файли не видаляються.",
+  "uninstall.confirm": "Видалити",
+  "uninstall.error": "Не вдалося запустити деінсталятор."
 }

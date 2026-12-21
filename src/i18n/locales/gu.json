@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "બંધન પેરેન્ટીસિસ \")\" માટે મેળ ખાતો \"(\" નથી",
   "error.unclosedParen": "ખોલતી પેરેન્ટીસિસ \"(\" બંધ કરવામાં આવી નહોતી",
   "error.malformed": "તીવ્ર બૂલિયન અભિવ્યક્તિ",
-  "error.invalidQuery": "અમાન્ય બૂલિયન અભિવ્યક્તિ"
+  "error.invalidQuery": "અમાન્ય બૂલિયન અભિવ્યક્તિ",
+  "settings.updates": "અપડેટ્સ",
+  "settings.uninstall": "Winnow અનઇન્સ્ટોલ કરો",
+  "update.available": "{version} સંસ્કરણ ઉપલબ્ધ છે",
+  "update.download": "અપડેટ ડાઉનલોડ કરો",
+  "update.downloading": "અપડેટ ડાઉનલોડ થઈ રહ્યું છે {percent}%",
+  "update.ready": "{version} વર્ઝન ઇન્સ્ટોલ કરવા માટે તૈયાર છે",
+  "update.restartAndInstall": "રીસ્ટાર્ટ કરો અને ઇન્સ્ટોલ કરો",
+  "update.downloadFromGitHub": "GitHub પરથી ડાઉનલોડ કરો",
+  "update.check": "અપડેટ્સ માટે તપાસો",
+  "update.checking": "અપડેટ્સ માટે તપાસી રહ્યું છે…",
+  "update.upToDate": "તમારી પાસે નવીનતમ સંસ્કરણ છે",
+  "update.error": "અપડેટ્સ માટે તપાસી શકાયું નહીં",
+  "update.confirmRestart": "અપડેટ ઇન્સ્ટોલ કરવા માટે Winnow ફરીથી શરૂ થશે. સેવ ન કરેલા માર્ક્સ ખોવાઈ જશે. ચાલુ રાખવું છે?",
+  "uninstall.title": "Winnow અનઇન્સ્ટોલ કરવું છે?",
+  "uninstall.body": "આ આ કમ્પ્યુટર પરથી Winnowને દૂર કરે છે. તમારી નિકાસ કરેલી ફાઇલો કાઢી નાખવામાં આવતી નથી.",
+  "uninstall.confirm": "અનઇન્સ્ટોલ કરો",
+  "uninstall.error": "અનઇન્સ્ટોલર શરૂ કરી શકાયું નહીં."
 }

@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Закрывающая скобка \")\" не имеет соответствующей \"(\"",
   "error.unclosedParen": "Открывающая скобка \"(\" не была закрыта",
   "error.malformed": "Неправильное булево выражение",
-  "error.invalidQuery": "Неверное булево выражение"
+  "error.invalidQuery": "Неверное булево выражение",
+  "settings.updates": "Обновления",
+  "settings.uninstall": "Удалить Winnow",
+  "update.available": "Доступна версия {version}",
+  "update.download": "Скачать обновление",
+  "update.downloading": "Загрузка обновления {percent}%",
+  "update.ready": "Версия {version} готова к установке",
+  "update.restartAndInstall": "Перезапустить и установить",
+  "update.downloadFromGitHub": "Скачать с GitHub",
+  "update.check": "Проверить обновления",
+  "update.checking": "Проверка обновлений…",
+  "update.upToDate": "У вас последняя версия",
+  "update.error": "Не удалось проверить обновления",
+  "update.confirmRestart": "Winnow перезапустится для установки обновления. Несохраненные отметки будут потеряны. Продолжить?",
+  "uninstall.title": "Удалить Winnow?",
+  "uninstall.body": "Winnow будет удален с этого компьютера. Экспортированные файлы не удаляются.",
+  "uninstall.confirm": "Удалить",
+  "uninstall.error": "Не удалось запустить программу удаления."
 }

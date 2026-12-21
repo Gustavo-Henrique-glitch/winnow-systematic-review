@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Schließende Klammer \")\" hat keine passende öffnende \"(\"",
   "error.unclosedParen": "Öffnende Klammer \"(\" wurde nicht geschlossen",
   "error.malformed": "Fehlerhafter boolescher Ausdruck",
-  "error.invalidQuery": "Ungültiger boolescher Ausdruck"
+  "error.invalidQuery": "Ungültiger boolescher Ausdruck",
+  "settings.updates": "Updates",
+  "settings.uninstall": "Winnow deinstallieren",
+  "update.available": "Version {version} ist verfügbar",
+  "update.download": "Update herunterladen",
+  "update.downloading": "Update wird heruntergeladen {percent} %",
+  "update.ready": "Version {version} ist bereit zur Installation",
+  "update.restartAndInstall": "Neustarten und installieren",
+  "update.downloadFromGitHub": "Von GitHub herunterladen",
+  "update.check": "Nach Updates suchen",
+  "update.checking": "Suche nach Updates …",
+  "update.upToDate": "Sie haben die neueste Version",
+  "update.error": "Es konnte nicht nach Updates gesucht werden",
+  "update.confirmRestart": "Winnow wird neu gestartet, um das Update zu installieren. Nicht gespeicherte Markierungen gehen verloren. Möchten Sie fortfahren?",
+  "uninstall.title": "Winnow deinstallieren?",
+  "uninstall.body": "Dadurch wird Winnow von diesem Computer entfernt. Ihre exportierten Dateien werden nicht gelöscht.",
+  "uninstall.confirm": "Deinstallieren",
+  "uninstall.error": "Das Deinstallationsprogramm konnte nicht gestartet werden."
 }

@@ -36,6 +36,7 @@ import {
   BergamotTranslatorService,
   buildGoogleTranslateUrl,
   canTranslateOffline,
+  offlineRoute,
   splitForTranslation,
 } from './translator';
 
@@ -167,6 +168,25 @@ describe('canTranslateOffline', () => {
     expect(canTranslateOffline('en', 'ja')).toBe(false);
     expect(canTranslateOffline('ja', 'zh')).toBe(false);
     expect(canTranslateOffline('en', 'en')).toBe(false);
+  });
+});
+
+describe('offlineRoute', () => {
+  it('uses a direct model when one side is English', () => {
+    expect(offlineRoute('en', 'pt')).toEqual([{ from: 'en', to: 'pt' }]);
+    expect(offlineRoute('pt', 'en')).toEqual([{ from: 'pt', to: 'en' }]);
+  });
+
+  it('routes non-English pairs through English', () => {
+    expect(offlineRoute('de', 'fr')).toEqual([
+      { from: 'de', to: 'en' },
+      { from: 'en', to: 'fr' },
+    ]);
+  });
+
+  it('returns an empty route for pairs without offline models', () => {
+    expect(offlineRoute('en', 'ja')).toEqual([]);
+    expect(offlineRoute('en', 'en')).toEqual([]);
   });
 });
 

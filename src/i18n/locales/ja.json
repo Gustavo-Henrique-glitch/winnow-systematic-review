@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "閉じ括弧 \")\" に対応する \"(\" がありません",
   "error.unclosedParen": "開き括弧 \"(\" が閉じられていません",
   "error.malformed": "不正なブール式",
-  "error.invalidQuery": "無効なブール式"
+  "error.invalidQuery": "無効なブール式",
+  "settings.updates": "アップデート",
+  "settings.uninstall": "Winnow をアンインストール",
+  "update.available": "バージョン {version} が利用可能です",
+  "update.download": "アップデートをダウンロード",
+  "update.downloading": "アップデートをダウンロード中 {percent}%",
+  "update.ready": "バージョン {version} をインストールする準備ができました",
+  "update.restartAndInstall": "再起動してインストール",
+  "update.downloadFromGitHub": "GitHub からダウンロード",
+  "update.check": "アップデートを確認",
+  "update.checking": "アップデートを確認中…",
+  "update.upToDate": "最新バージョンです",
+  "update.error": "アップデートを確認できませんでした",
+  "update.confirmRestart": "Winnow はアップデートをインストールするために再起動します。保存されていないマークは失われます。続けますか？",
+  "uninstall.title": "Winnow をアンインストールしますか？",
+  "uninstall.body": "この操作で Winnow をこのコンピューターから削除します。エクスポートしたファイルは削除されません。",
+  "uninstall.confirm": "アンインストール",
+  "uninstall.error": "アンインストーラーを起動できませんでした。"
 }

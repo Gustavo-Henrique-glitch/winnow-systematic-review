@@ -28,6 +28,20 @@ export function canTranslateOffline(from: string, to: string): boolean {
   );
 }
 
+/**
+ * Offline model chain for a language pair. Bergamot only has direct models
+ * between English and each other language, so pairs like German → French go
+ * through English in two steps.
+ */
+export function offlineRoute(from: string, to: string): Array<{ from: string; to: string }> {
+  if (!canTranslateOffline(from, to)) return [];
+  if (from === 'en' || to === 'en') return [{ from, to }];
+  return [
+    { from, to: 'en' },
+    { from: 'en', to },
+  ];
+}
+
 // Bergamot's model registry (S3-style: each file entry is an absolute URL).
 const REGISTRY_URL = 'https://bergamot.s3.amazonaws.com/models/index.json';
 const MAX_INIT_ATTEMPTS = 3;
@@ -96,13 +110,18 @@ export function splitForTranslation(text: string, maxLength = MAX_CHUNK_LENGTH):
   return chunks;
 }
 
-async function requestOnlineChunk(chunk: string, target: string): Promise<string> {
+const ONLINE_TRANSLATE_ATTEMPTS = 3;
+const ONLINE_RETRY_BASE_DELAY_MS = 350;
+
+async function requestOnlineChunkOnce(chunk: string, target: string, source: string): Promise<string> {
   if (typeof window !== 'undefined' && window.electronAPI?.translateOnline) {
-    return window.electronAPI.translateOnline(chunk, target);
+    return window.electronAPI.translateOnline(chunk, target, source);
   }
 
   const url =
-    'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&dt=t&tl=' +
+    'https://translate.googleapis.com/translate_a/single?client=gtx&sl=' +
+    encodeURIComponent(source) +
+    '&dt=t&tl=' +
     encodeURIComponent(target);
   const response = await fetch(url, {
     method: 'POST',
@@ -116,12 +135,34 @@ async function requestOnlineChunk(chunk: string, target: string): Promise<string
   return data[0].map((segment) => segment[0]).join('');
 }
 
+async function requestOnlineChunk(chunk: string, target: string, source: string): Promise<string> {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= ONLINE_TRANSLATE_ATTEMPTS; attempt++) {
+    try {
+      return await requestOnlineChunkOnce(chunk, target, source);
+    } catch (error) {
+      lastError = error;
+      if (attempt < ONLINE_TRANSLATE_ATTEMPTS) {
+        await delay(ONLINE_RETRY_BASE_DELAY_MS * 2 ** (attempt - 1));
+      }
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error('Online translation failed');
+}
+
 /**
  * Online translation into `target`, using the Electron main process when
  * available (no CORS limits) and direct fetch otherwise. Long abstracts are
- * split into chunks and each paragraph is preserved.
+ * split into chunks and each paragraph is preserved. The detected source
+ * language is sent when known, which avoids wrong auto-detection on short
+ * titles and single keywords.
  */
-export async function translateOnline(text: string, target: string): Promise<string> {
+export async function translateOnline(
+  text: string,
+  target: string,
+  sourceLanguage?: string | null,
+): Promise<string> {
+  const source = sourceLanguage && /^[a-z]{2}$/.test(sourceLanguage) ? sourceLanguage : 'auto';
   const paragraphs = text.split(/\n\s*\n/);
   const translatedParagraphs: string[] = [];
 
@@ -133,7 +174,7 @@ export async function translateOnline(text: string, target: string): Promise<str
         parts.push(chunk);
         continue;
       }
-      parts.push(await requestOnlineChunk(chunk, target));
+      parts.push(await requestOnlineChunk(chunk, target, source));
     }
     translatedParagraphs.push(parts.join(' '));
   }

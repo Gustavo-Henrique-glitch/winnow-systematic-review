@@ -1,5 +1,6 @@
 import type { Article } from './article';
 import type { SerializedTranslationModel } from './translation';
+import type { UninstallResult, UpdaterAPI } from './update';
 
 export interface OpenImportResult {
   canceled: boolean;
@@ -20,15 +21,13 @@ export interface SaveFileResult {
 export interface ElectronAPI {
   platform: string;
   openImportFile: () => Promise<OpenImportResult | null>;
-  saveFile: (args: {
-    defaultName: string;
-    content: string;
-    filters: { name: string; extensions: string[] }[];
-  }) => Promise<SaveFileResult | null>;
+  saveFile: (args: { defaultName: string; content: string }) => Promise<SaveFileResult | null>;
   openExternal: (url: string) => Promise<boolean>;
-  translateOnline: (text: string, target: string) => Promise<string>;
+  translateOnline: (text: string, target: string, source?: string) => Promise<string>;
   onBeforeClose?: (callback: () => void) => void;
   forceClose?: () => Promise<void>;
+  uninstall?: () => Promise<UninstallResult>;
+  updater?: UpdaterAPI;
   /** On-disk cache for Bergamot translation models in userData. */
   translationModelCache?: {
     read: (key: string) => Promise<SerializedTranslationModel | null>;

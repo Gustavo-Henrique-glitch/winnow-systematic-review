@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "El paréntesis de cierre \")\" no tiene un \"(\" correspondiente",
   "error.unclosedParen": "El paréntesis de apertura \"(\" no fue cerrado",
   "error.malformed": "Expresión booleana malformada",
-  "error.invalidQuery": "Expresión booleana inválida"
+  "error.invalidQuery": "Expresión booleana inválida",
+  "settings.updates": "Actualizaciones",
+  "settings.uninstall": "Desinstalar Winnow",
+  "update.available": "La versión {version} está disponible",
+  "update.download": "Descargar actualización",
+  "update.downloading": "Descargando actualización {percent} %",
+  "update.ready": "La versión {version} está lista para instalarse",
+  "update.restartAndInstall": "Reiniciar e instalar",
+  "update.downloadFromGitHub": "Descargar desde GitHub",
+  "update.check": "Buscar actualizaciones",
+  "update.checking": "Buscando actualizaciones...",
+  "update.upToDate": "Tienes la última versión",
+  "update.error": "No se han podido buscar actualizaciones",
+  "update.confirmRestart": "Winnow se reiniciará para instalar la actualización. Se perderán las marcas no guardadas. ¿Desea continuar?",
+  "uninstall.title": "¿Desinstalar Winnow?",
+  "uninstall.body": "Esto eliminará Winnow de este ordenador. Sus archivos exportados no se eliminarán.",
+  "uninstall.confirm": "Desinstalar",
+  "uninstall.error": "No se ha podido iniciar el desinstalador."
 }

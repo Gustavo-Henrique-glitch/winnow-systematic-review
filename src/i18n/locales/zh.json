@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "闭合括号 \")\" 没有匹配的 \"(\"",
   "error.unclosedParen": "开括号 \"(\" 没有闭合",
   "error.malformed": "格式错误的布尔表达式",
-  "error.invalidQuery": "无效的布尔表达式"
+  "error.invalidQuery": "无效的布尔表达式",
+  "settings.updates": "更新",
+  "settings.uninstall": "卸载 Winnow",
+  "update.available": "版本 {version} 可用",
+  "update.download": "下载更新",
+  "update.downloading": "正在下载更新 {percent}%",
+  "update.ready": "版本 {version} 已准备好安装",
+  "update.restartAndInstall": "重启并安装",
+  "update.downloadFromGitHub": "从 GitHub 下载",
+  "update.check": "检查更新",
+  "update.checking": "正在检查更新…",
+  "update.upToDate": "您已是最新版本",
+  "update.error": "无法检查更新",
+  "update.confirmRestart": "Winnow 将重启以安装更新。未保存的标记将丢失。继续吗？",
+  "uninstall.title": "卸载 Winnow？",
+  "uninstall.body": "这将从这台计算机上移除 Winnow。您导出的文件不会被删除。",
+  "uninstall.confirm": "卸载",
+  "uninstall.error": "无法启动卸载程序。"
 }

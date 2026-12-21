@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Η κλείσιμη παρένθεση \")\" δεν έχει αντίστοιχη \"(\"",
   "error.unclosedParen": "Η ανοιχτή παρένθεση \"(\" δεν έκλεισε",
   "error.malformed": "Παραμορφωμένη λογική έκφραση",
-  "error.invalidQuery": "Μη έγκυρη λογική έκφραση"
+  "error.invalidQuery": "Μη έγκυρη λογική έκφραση",
+  "settings.updates": "Ενημερώσεις",
+  "settings.uninstall": "Κατάργηση εγκατάστασης του Winnow",
+  "update.available": "Η έκδοση {version} είναι διαθέσιμη",
+  "update.download": "Λήψη ενημέρωσης",
+  "update.downloading": "Λήψη ενημέρωσης {percent}%",
+  "update.ready": "Η έκδοση {version} είναι έτοιμη για εγκατάσταση",
+  "update.restartAndInstall": "Επανεκκίνηση και εγκατάσταση",
+  "update.downloadFromGitHub": "Λήψη από το GitHub",
+  "update.check": "Έλεγχος για ενημερώσεις",
+  "update.checking": "Έλεγχος για ενημερώσεις…",
+  "update.upToDate": "Έχετε την πιο πρόσφατη έκδοση",
+  "update.error": "Δεν ήταν δυνατός ο έλεγχος για ενημερώσεις",
+  "update.confirmRestart": "Το Winnow θα επανεκκινηθεί για να εγκαταστήσει την ενημέρωση. Οι μη αποθηκευμένες σημειώσεις θα χαθούν. Συνέχεια;",
+  "uninstall.title": "Κατάργηση εγκατάστασης του Winnow;",
+  "uninstall.body": "Αυτή η ενέργεια καταργεί το Winnow από αυτόν τον υπολογιστή. Τα αρχεία που έχετε εξαγάγει δεν διαγράφονται.",
+  "uninstall.confirm": "Κατάργηση εγκατάστασης",
+  "uninstall.error": "Δεν ήταν δυνατή η εκκίνηση του προγράμματος απεγκατάστασης."
 }

@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "Dấu ngoặc đóng \")\" không có dấu ngoặc mở tương ứng \"(\"",
   "error.unclosedParen": "Dấu ngoặc mở \"(\" chưa được đóng",
   "error.malformed": "Biểu thức boolean bị sai định dạng",
-  "error.invalidQuery": "Biểu thức boolean không hợp lệ"
+  "error.invalidQuery": "Biểu thức boolean không hợp lệ",
+  "settings.updates": "Cập nhật",
+  "settings.uninstall": "Gỡ cài đặt Winnow",
+  "update.available": "Phiên bản {version} đã có sẵn",
+  "update.download": "Tải bản cập nhật",
+  "update.downloading": "Đang tải bản cập nhật {percent}%",
+  "update.ready": "Phiên bản {version} đã sẵn sàng để cài đặt",
+  "update.restartAndInstall": "Khởi động lại và cài đặt",
+  "update.downloadFromGitHub": "Tải xuống từ GitHub",
+  "update.check": "Kiểm tra cập nhật",
+  "update.checking": "Đang kiểm tra cập nhật…",
+  "update.upToDate": "Bạn đang dùng phiên bản mới nhất",
+  "update.error": "Không thể kiểm tra cập nhật",
+  "update.confirmRestart": "Winnow sẽ khởi động lại để cài đặt bản cập nhật. Các dấu chưa lưu sẽ bị mất. Tiếp tục?",
+  "uninstall.title": "Gỡ cài đặt Winnow?",
+  "uninstall.body": "Thao tác này sẽ xóa Winnow khỏi máy tính này. Các tệp bạn đã xuất sẽ không bị xóa.",
+  "uninstall.confirm": "Gỡ cài đặt",
+  "uninstall.error": "Không thể khởi chạy trình gỡ cài đặt."
 }

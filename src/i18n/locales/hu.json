@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "A záró zárójel \")\" nem rendelkezik megfelelő nyitó \"(\"",
   "error.unclosedParen": "A nyitó zárójel \"(\" nem lett lezárva",
   "error.malformed": "Hibás logikai kifejezés",
-  "error.invalidQuery": "Érvénytelen logikai kifejezés"
+  "error.invalidQuery": "Érvénytelen logikai kifejezés",
+  "settings.updates": "Frissítések",
+  "settings.uninstall": "Winnow eltávolítása",
+  "update.available": "A(z) {version} verzió elérhető",
+  "update.download": "Frissítés letöltése",
+  "update.downloading": "Frissítés letöltése {percent}%",
+  "update.ready": "A(z) {version} verzió telepítésre kész",
+  "update.restartAndInstall": "Újraindítás és telepítés",
+  "update.downloadFromGitHub": "Letöltés a GitHubról",
+  "update.check": "Frissítések keresése",
+  "update.checking": "Frissítések keresése…",
+  "update.upToDate": "A legújabb verzióval rendelkezik",
+  "update.error": "Nem sikerült ellenőrizni a frissítéseket",
+  "update.confirmRestart": "A Winnow újraindul a frissítés telepítéséhez. A nem mentett jelölések elvesznek. Folytatja?",
+  "uninstall.title": "Eltávolítja a Winnow alkalmazást?",
+  "uninstall.body": "Ez eltávolítja a Winnow alkalmazást erről a számítógépről. Az exportált fájlok nem törlődnek.",
+  "uninstall.confirm": "Eltávolítás",
+  "uninstall.error": "Nem sikerült elindítani az eltávolítót."
 }

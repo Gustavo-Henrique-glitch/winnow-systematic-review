@@ -192,5 +192,22 @@
   "error.unmatchedClosingParen": "மூடும் அவுட்ரியர் \")\"க்கு பொருந்தும் திறக்கும் அவுட்ரியர் \"(\" இல்லை",
   "error.unclosedParen": "திறக்கும் அவுட்ரியர் \"(\" மூடப்படவில்லை",
   "error.malformed": "தவறாக வடிவமைக்கப்பட்ட பூலியன் வெளிப்பாடு",
-  "error.invalidQuery": "தவறான பூலியன் வெளிப்பாடு"
+  "error.invalidQuery": "தவறான பூலியன் வெளிப்பாடு",
+  "settings.updates": "புதுப்பிப்புகள்",
+  "settings.uninstall": "Winnow ஐ நிறுவல்நீக்கு",
+  "update.available": "பதிப்பு {version} கிடைக்கிறது",
+  "update.download": "புதுப்பிப்பைப் பதிவிறக்கு",
+  "update.downloading": "புதுப்பிப்பு பதிவிறக்கப்படுகிறது {percent}%",
+  "update.ready": "பதிப்பு {version} நிறுவத் தயாராக உள்ளது",
+  "update.restartAndInstall": "மறுதொடக்கம் செய்து நிறுவு",
+  "update.downloadFromGitHub": "GitHub இலிருந்து பதிவிறக்கு",
+  "update.check": "புதுப்பிப்புகளைச் சரிபார்",
+  "update.checking": "புதுப்பிப்புகள் சரிபார்க்கப்படுகின்றன…",
+  "update.upToDate": "நீங்கள் சமீபத்திய பதிப்பைக் கொண்டுள்ளீர்கள்",
+  "update.error": "புதுப்பிப்புகளைச் சரிபார்க்க முடியவில்லை",
+  "update.confirmRestart": "புதுப்பிப்பை நிறுவ Winnow மறுதொடக்கம் செய்யப்படும். சேமிக்கப்படாத குறிகள் இழக்கப்படும். தொடரவா?",
+  "uninstall.title": "Winnow ஐ நிறுவல்நீக்கவா?",
+  "uninstall.body": "இது இந்த கணினியிலிருந்து Winnow ஐ அகற்றும். நீங்கள் ஏற்றுமதி செய்த கோப்புகள் நீக்கப்படாது.",
+  "uninstall.confirm": "நிறுவல்நீக்கு",
+  "uninstall.error": "நிறுவல்நீக்கியைத் தொடங்க முடியவில்லை."
 }
