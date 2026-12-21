@@ -55,7 +55,7 @@
   "header.maybe": "多分",
   "header.unmarked": "未表示",
   "filter.search": "検索",
-  "filter.searchPlaceholder": "例: 「機械学習」かつ再発",
+  "filter.searchPlaceholder": "例: 「機械学習」AND 再発",
   "filter.searchHelp": "正確なフレーズには、AND、OR、NOT、括弧、引用符を使用してください。",
   "filter.searchIn": "検索する",
   "filter.scopeAll": "すべてのフィールド",

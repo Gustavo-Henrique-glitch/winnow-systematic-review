@@ -406,5 +406,8 @@ app.whenReady().then(() => {
     onQuitForUpdate: () => {
       forceQuit = true;
     },
+    onQuitForUpdateCancelled: () => {
+      forceQuit = false;
+    },
   });
 });

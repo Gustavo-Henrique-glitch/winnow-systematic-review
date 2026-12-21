@@ -55,7 +55,7 @@
   "header.maybe": "Možno",
   "header.unmarked": "Neoznačené",
   "filter.search": "Hľadať",
-  "filter.searchPlaceholder": "napr. \"strojové učenie\" A recidíva",
+  "filter.searchPlaceholder": "napr. \"strojové učenie\" AND recidíva",
   "filter.searchHelp": "Použite AND, OR, NOT, zátvorky a úvodzovky pre presné frázy.",
   "filter.searchIn": "Hľadať v",
   "filter.scopeAll": "Všetky polia",

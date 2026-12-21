@@ -11,7 +11,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   translateOnline: (text: string, target: string, source?: string) =>
     ipcRenderer.invoke('translation:translateOnline', text, target, source),
   onBeforeClose: (callback: () => void) => {
-    ipcRenderer.on('app:before-close', callback);
+    const listener = () => callback();
+    ipcRenderer.on('app:before-close', listener);
+    return () => ipcRenderer.removeListener('app:before-close', listener);
   },
   forceClose: () => ipcRenderer.invoke('app:forceClose'),
   uninstall: (): Promise<UninstallResult> => ipcRenderer.invoke('app:uninstall'),

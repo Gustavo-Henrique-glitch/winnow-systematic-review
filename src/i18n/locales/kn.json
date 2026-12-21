@@ -55,7 +55,7 @@
   "header.maybe": "ಬಹುಶಃ",
   "header.unmarked": "ಅಂಕಿತವಿಲ್ಲದವು",
   "filter.search": "ಹುಡುಕು",
-  "filter.searchPlaceholder": "ಉದಾ. \"ಮಶೀನ್ ಲರ್ನಿಂಗ್\" ಮತ್ತು ಪುನರುದ್ಧಾರ",
+  "filter.searchPlaceholder": "ಉದಾ. \"ಮಶೀನ್ ಲರ್ನಿಂಗ್\" AND ಪುನರುದ್ಧಾರ",
   "filter.searchHelp": "ಸೂಕ್ಷ್ಮ ಪದಗಳಿಗಾಗಿ AND, OR, NOT, ಗಡಿಬಿಡಿ ಚಿಹ್ನೆಗಳು ಮತ್ತು ಉಲ್ಲೇಖಗಳನ್ನು ಬಳಸಿ.",
   "filter.searchIn": "ಹುಡುಕು ಮಾಡುವ ಸ್ಥಳ",
   "filter.scopeAll": "ಎಲ್ಲಾ ಕ್ಷೇತ್ರಗಳಲ್ಲಿ",

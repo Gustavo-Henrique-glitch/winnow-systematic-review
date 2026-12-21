@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import { RotateCcw, ChevronDown, ChevronRight } from 'lucide-react';
 import { useArticleStore, type Filters, type StatusFilter } from '../store/useArticleStore';
 import { useFilteredArticlesContext } from '../context/FilteredArticlesContext';
@@ -39,6 +39,7 @@ function TermsInput({
 }: TermsInputProps) {
   const { t } = useI18n();
   const [input, setInput] = useState('');
+  const inputId = useId();
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter') {
@@ -58,10 +59,13 @@ function TermsInput({
 
   return (
     <div>
-      <label className="mb-1 block text-[13px] font-semibold text-ink">{label}</label>
+      <label htmlFor={inputId} className="mb-1 block text-[13px] font-semibold text-ink">
+        {label}
+      </label>
       {helper && <p className="mb-1.5 text-[12px] leading-snug text-muted">{helper}</p>}
       {children}
       <input
+        id={inputId}
         type="text"
         value={input}
         onChange={(event) => setInput(event.target.value)}

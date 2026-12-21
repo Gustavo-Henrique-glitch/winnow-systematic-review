@@ -21,6 +21,7 @@ const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 interface UpdaterOptions {
   getWindow: () => BrowserWindow | null;
   onQuitForUpdate: () => void;
+  onQuitForUpdateCancelled: () => void;
 }
 
 interface ResolvedUpdater {
@@ -67,12 +68,17 @@ function resolveUpdater(): ResolvedUpdater {
   return { updater: null, canAutoInstall: false };
 }
 
-export function setupAutoUpdater({ getWindow, onQuitForUpdate }: UpdaterOptions): void {
+export function setupAutoUpdater({
+  getWindow,
+  onQuitForUpdate,
+  onQuitForUpdateCancelled,
+}: UpdaterOptions): void {
   const resolved = resolveUpdater();
   const updater = resolved.updater;
   const canAutoInstall = resolved.canAutoInstall;
   let state: UpdateState = updater ? { status: 'idle' } : { status: 'unsupported' };
   let availableVersion = '';
+  let quittingForUpdate = false;
 
   const publishState = (next: UpdateState) => {
     state = next;
@@ -131,6 +137,10 @@ export function setupAutoUpdater({ getWindow, onQuitForUpdate }: UpdaterOptions)
       publishState({ status: 'downloaded', version: info.version, canAutoInstall });
     });
     updater.on('error', (error: Error) => {
+      if (quittingForUpdate) {
+        quittingForUpdate = false;
+        onQuitForUpdateCancelled();
+      }
       publishState({ status: 'error', detail: errorDetail(error) });
     });
 
@@ -171,6 +181,7 @@ export function setupAutoUpdater({ getWindow, onQuitForUpdate }: UpdaterOptions)
 
   ipcMain.handle('updater:install', () => {
     if (!updater || !canAutoInstall || state.status !== 'downloaded') return;
+    quittingForUpdate = true;
     onQuitForUpdate();
     updater.quitAndInstall(true, true);
   });

@@ -56,16 +56,22 @@ function AppContent() {
 
   // Intercept window close to warn about unsaved marks.
   useEffect(() => {
-    if (window.electronAPI?.onBeforeClose) {
-      window.electronAPI.onBeforeClose(() => {
+    const api = window.electronAPI;
+    if (api?.onBeforeClose) {
+      const unsubscribe = api.onBeforeClose(() => {
         if (hasUnsavedMarks && markedCount > 0) {
           setIsExitConfirmOpen(true);
         } else {
-          window.electronAPI?.forceClose?.();
+          api.forceClose?.();
         }
       });
+      return () => {
+        if (typeof unsubscribe === 'function') unsubscribe();
+      };
     }
 
+    // Browser fallback only: in Electron this beforeunload handler cancels
+    // forceClose and the updater's quitAndInstall when marks are unsaved.
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
       if (hasUnsavedMarks && markedCount > 0) {
         event.preventDefault();

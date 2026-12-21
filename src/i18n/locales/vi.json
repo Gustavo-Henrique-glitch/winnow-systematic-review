@@ -55,7 +55,7 @@
   "header.maybe": "Có thể",
   "header.unmarked": "Chưa đánh dấu",
   "filter.search": "Tìm kiếm",
-  "filter.searchPlaceholder": "ví dụ: \"machine learning\" VÀ relapse",
+  "filter.searchPlaceholder": "ví dụ: \"machine learning\" AND relapse",
   "filter.searchHelp": "Sử dụng AND, OR, NOT, dấu ngoặc và dấu ngoặc kép cho cụm từ chính xác.",
   "filter.searchIn": "Tìm kiếm trong",
   "filter.scopeAll": "Tất cả các trường",

@@ -55,7 +55,7 @@
   "header.maybe": "ဖြစ်နိုင်သည်",
   "header.unmarked": "အမှတ်မထားသော",
   "filter.search": "ရှာဖွေပါ",
-  "filter.searchPlaceholder": "ဥပမာ- “စက်ကိုက်ခြင်း သင်ယူမှု” နှင့် ပြန်လည်ဖောက်ပြန်မှု",
+  "filter.searchPlaceholder": "ဥပမာ- “စက်ကိုက်ခြင်း သင်ယူမှု” AND ပြန်လည်ဖောက်ပြန်မှု",
   "filter.searchHelp": "တိက်ကျတဲ့စကားစုများအတွက် AND, OR, NOT, ကိုမောင်းနဲ့၊ ကြိမ်ဖောင်နဲ့၊ အနားပေါက်များကို အသုံးပြုပါ။",
   "filter.searchIn": "အတွင်း ရှာဖွေပါ",
   "filter.scopeAll": "အကွာအဝေးအားလုံး",

@@ -28,7 +28,7 @@ export interface ElectronAPI {
   }) => Promise<SaveFileResult | null>;
   openExternal: (url: string) => Promise<boolean>;
   translateOnline: (text: string, target: string, source?: string) => Promise<string>;
-  onBeforeClose?: (callback: () => void) => void;
+  onBeforeClose?: (callback: () => void) => (() => void) | void;
   forceClose?: () => Promise<void>;
   uninstall?: () => Promise<UninstallResult>;
   updater?: UpdaterAPI;
