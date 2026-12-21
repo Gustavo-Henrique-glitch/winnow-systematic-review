@@ -6,7 +6,7 @@
     "name": "Gustavo Henrique",
     "email": "Gustavo-Henrique-glitch@users.noreply.github.com"
   },
-  "homepage": "https://github.com/Gustavo-Henrique-glitch/Filtrador-de-Artigos",
+  "homepage": "https://github.com/Gustavo-Henrique-glitch/winnow-systematic-review",
   "desktopName": "winnow.desktop",
   "description": "Desktop app to screen and triage scientific articles: multi-format import/export, offline-first translation and keyboard-driven review",
   "license": "MIT",
