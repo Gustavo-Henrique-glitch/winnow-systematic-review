@@ -1,11 +1,14 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { X } from 'lucide-react';
+import Modal from './Modal';
 import { useArticleStore } from '../store/useArticleStore';
+import { useI18n } from '../i18n';
 import {
+  EXPORT_FORMATS,
   type ExportFormat,
   type ExportScope,
   getArticlesForExport,
-  generateRisExport,
-  generateCsvExport,
+  generateExport,
 } from '../utils/exportFormats';
 
 interface ExportModalProps {
@@ -15,28 +18,37 @@ interface ExportModalProps {
 }
 
 export default function ExportModal({ isOpen, onClose, onSuccess }: ExportModalProps) {
+  const { t } = useI18n();
   const articles = useArticleStore((s) => s.articles);
   const marks = useArticleStore((s) => s.marks);
   const sourceFileName = useArticleStore((s) => s.sourceFileName);
 
   const [format, setFormat] = useState<ExportFormat>('ris');
   const [scope, setScope] = useState<ExportScope>('includeOnly');
+  const [error, setError] = useState<string | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
+  const [customFileName, setCustomFileName] = useState('');
 
-  // Calcula nome sugerido com base no arquivo original
+  useEffect(() => {
+    if (isOpen) {
+      setError(null);
+      setIsExporting(false);
+    }
+  }, [isOpen]);
+
+  const formatInfo = EXPORT_FORMATS.find((item) => item.id === format) ?? EXPORT_FORMATS[0];
+
   const defaultBaseName = useMemo(() => {
-    if (!sourceFileName) return 'artigos';
+    if (!sourceFileName) return 'articles';
     return sourceFileName.replace(/\.[^/.]+$/, '');
   }, [sourceFileName]);
 
-  const [customFileName, setCustomFileName] = useState('');
-
   const currentSuggestedFileName = useMemo(() => {
-    const base = customFileName.trim() || `${defaultBaseName}_filtrado`;
-    const ext = format === 'ris' ? '.ris' : '.csv';
-    return base.endsWith(ext) ? base : `${base}${ext}`;
-  }, [customFileName, defaultBaseName, format]);
+    const base = customFileName.trim() || `${defaultBaseName}_selected`;
+    const extension = `.${formatInfo.extension}`;
+    return base.endsWith(extension) ? base : `${base}${extension}`;
+  }, [customFileName, defaultBaseName, formatInfo.extension]);
 
-  // Contagem de itens para exportar no escopo atual
   const exportItems = useMemo(() => {
     return getArticlesForExport(articles, marks, scope);
   }, [articles, marks, scope]);
@@ -44,177 +56,165 @@ export default function ExportModal({ isOpen, onClose, onSuccess }: ExportModalP
   if (!isOpen) return null;
 
   const handleExport = async () => {
-    if (exportItems.length === 0) {
-      return;
-    }
+    if (exportItems.length === 0 || isExporting) return;
 
-    const content =
-      format === 'ris'
-        ? generateRisExport(exportItems)
-        : generateCsvExport(exportItems);
-
-    const ext = format === 'ris' ? 'ris' : 'csv';
-    const filterDesc = format === 'ris' ? 'Arquivo RIS (*.ris)' : 'Arquivo CSV (*.csv)';
+    setError(null);
+    setIsExporting(true);
+    const content = generateExport(format, exportItems);
 
     if (window.electronAPI?.saveFile) {
       try {
         const res = await window.electronAPI.saveFile({
           defaultName: currentSuggestedFileName,
           content,
-          filters: [{ name: filterDesc, extensions: [ext] }],
+          filters: [{ name: t(formatInfo.labelKey), extensions: [formatInfo.extension] }],
         });
 
-        if (res && !res.canceled && res.filePath) {
-          onSuccess(`Exportado ${exportItems.length} artigos para ${res.filePath}`);
-          onClose();
+        if (res && !res.canceled) {
+          if (res.error) {
+            setError(t('export.error', { detail: res.error }));
+            setIsExporting(false);
+            return;
+          }
+          if (res.filePath) {
+            onSuccess(t('export.saved', { count: exportItems.length, path: res.filePath }));
+            onClose();
+          }
         }
       } catch {
-        // Erro ao salvar
+        setError(t('export.errorGeneric'));
+      } finally {
+        setIsExporting(false);
       }
     } else {
-      // Fallback para ambiente web
-      const blob = new Blob([content], {
-        type: format === 'ris' ? 'text/plain;charset=utf-8' : 'text/csv;charset=utf-8',
-      });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = currentSuggestedFileName;
-      a.click();
-      URL.revokeObjectURL(url);
-      onSuccess(`Exportado ${exportItems.length} artigos para ${currentSuggestedFileName}`);
-      onClose();
+      try {
+        const blob = new Blob([content], { type: formatInfo.mime });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = currentSuggestedFileName;
+        link.click();
+        URL.revokeObjectURL(url);
+        onSuccess(t('export.savedBrowser', { count: exportItems.length, name: currentSuggestedFileName }));
+        onClose();
+      } catch {
+        setError(t('export.errorGeneric'));
+      } finally {
+        setIsExporting(false);
+      }
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[1px] select-none">
-      <div className="w-[420px] bg-white rounded-[6px] shadow-lg border border-[#E5E5E5] p-6 flex flex-col gap-5">
-        <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
-          <h3 className="text-base font-semibold text-[#171717]">
-            Exportar Artigos
-          </h3>
-          <button
-            onClick={onClose}
-            className="text-neutral-400 hover:text-neutral-700 text-lg leading-none cursor-pointer"
-          >
-            ×
-          </button>
-        </div>
+    <Modal onClose={onClose} labelledBy="export-title" widthClassName="max-w-[500px]">
+      <div className="flex items-start justify-between gap-4">
+        <h2 id="export-title" className="font-serif text-[26px] font-medium leading-tight">
+          {t('export.title')}
+        </h2>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t('common.close')}
+          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-line text-muted transition-colors hover:bg-paper hover:text-ink"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
 
-        {/* Formato */}
-        <div className="space-y-2">
-          <label className="block text-xs font-semibold text-[#171717]">
-            Formato de Exportação
-          </label>
-          <div className="flex gap-4">
-            <label className="flex items-center gap-2 text-xs text-[#171717] cursor-pointer">
+      <div className="mt-6 flex flex-col gap-2">
+        <span className="text-[13px] font-semibold text-ink">{t('export.format')}</span>
+        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+          {EXPORT_FORMATS.map((item, index) => (
+            <label
+              key={item.id}
+              className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2.5 text-[13px] transition-colors ${
+                format === item.id ? 'border-accent bg-accent-soft' : 'border-line hover:bg-paper'
+              } ${index === EXPORT_FORMATS.length - 1 ? 'sm:col-span-2' : ''}`}
+            >
               <input
                 type="radio"
                 name="export-format"
-                value="ris"
-                checked={format === 'ris'}
-                onChange={() => setFormat('ris')}
-                className="accent-[#171717]"
+                value={item.id}
+                checked={format === item.id}
+                onChange={() => setFormat(item.id)}
+                className="accent-accent"
               />
-              <span>RIS (.ris)</span>
+              <span>{t(item.labelKey)}</span>
             </label>
-            <label className="flex items-center gap-2 text-xs text-[#171717] cursor-pointer">
-              <input
-                type="radio"
-                name="export-format"
-                value="csv"
-                checked={format === 'csv'}
-                onChange={() => setFormat('csv')}
-                className="accent-[#171717]"
-              />
-              <span>CSV (.csv com BOM)</span>
-            </label>
-          </div>
-        </div>
-
-        {/* Escopo */}
-        <div className="space-y-2">
-          <label className="block text-xs font-semibold text-[#171717]">
-            Escopo da Exportação
-          </label>
-          <div className="space-y-1.5">
-            <label className="flex items-center gap-2 text-xs text-[#171717] cursor-pointer">
-              <input
-                type="radio"
-                name="export-scope"
-                value="includeOnly"
-                checked={scope === 'includeOnly'}
-                onChange={() => setScope('includeOnly')}
-                className="accent-[#171717]"
-              />
-              <span>Apenas Incluídos</span>
-            </label>
-            <label className="flex items-center gap-2 text-xs text-[#171717] cursor-pointer">
-              <input
-                type="radio"
-                name="export-scope"
-                value="includeAndMaybe"
-                checked={scope === 'includeAndMaybe'}
-                onChange={() => setScope('includeAndMaybe')}
-                className="accent-[#171717]"
-              />
-              <span>Incluídos + Talvez</span>
-            </label>
-            <label className="flex items-center gap-2 text-xs text-[#171717] cursor-pointer">
-              <input
-                type="radio"
-                name="export-scope"
-                value="allMarked"
-                checked={scope === 'allMarked'}
-                onChange={() => setScope('allMarked')}
-                className="accent-[#171717]"
-              />
-              <span>Todos os marcados (Incluídos, Talvez e Excluídos)</span>
-            </label>
-          </div>
-        </div>
-
-        {/* Nome do arquivo */}
-        <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-[#171717]">
-            Nome do Arquivo
-          </label>
-          <input
-            type="text"
-            placeholder={`${defaultBaseName}_filtrado`}
-            value={customFileName}
-            onChange={(e) => setCustomFileName(e.target.value)}
-            className="w-full py-2 px-3 text-xs bg-white border border-[#E5E5E5] rounded-[6px] text-[#171717] focus:outline-none focus:border-[#171717]"
-          />
-          <p className="text-[11px] text-[#525252]">
-            Será salvo como: <span className="font-mono">{currentSuggestedFileName}</span>
-          </p>
-        </div>
-
-        {/* Resumo da exportação */}
-        <div className="p-3 bg-[#FAFAFA] border border-[#E5E5E5] rounded-[6px] text-xs text-[#525252]">
-          Total a exportar neste escopo:{' '}
-          <strong className="text-[#171717]">{exportItems.length} artigos</strong>
-        </div>
-
-        {/* Botões */}
-        <div className="flex items-center justify-end gap-3 pt-2">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 text-xs font-medium border border-[#E5E5E5] rounded-[6px] text-[#171717] hover:bg-neutral-100 transition-colors cursor-pointer"
-          >
-            Cancelar
-          </button>
-          <button
-            onClick={handleExport}
-            disabled={exportItems.length === 0}
-            className="px-4 py-2 text-xs font-medium rounded-[6px] bg-[#171717] text-white hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
-          >
-            Exportar
-          </button>
+          ))}
         </div>
       </div>
-    </div>
+
+      <div className="mt-5 flex flex-col gap-2">
+        <span className="text-[13px] font-semibold text-ink">{t('export.scope')}</span>
+        <div className="flex flex-col gap-1.5">
+          {(
+            [
+              ['includeOnly', 'export.scopeIncludeOnly'],
+              ['includeAndMaybe', 'export.scopeIncludeAndMaybe'],
+              ['allMarked', 'export.scopeAllMarked'],
+            ] as [ExportScope, 'export.scopeIncludeOnly' | 'export.scopeIncludeAndMaybe' | 'export.scopeAllMarked'][]
+          ).map(([value, labelKey]) => (
+            <label
+              key={value}
+              className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2.5 text-[13px] transition-colors ${
+                scope === value ? 'border-accent bg-accent-soft' : 'border-line hover:bg-paper'
+              }`}
+            >
+              <input
+                type="radio"
+                name="export-scope"
+                value={value}
+                checked={scope === value}
+                onChange={() => setScope(value)}
+                className="accent-accent"
+              />
+              <span>{t(labelKey)}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-5 flex flex-col gap-1.5">
+        <label htmlFor="export-file-name" className="text-[13px] font-semibold text-ink">
+          {t('export.fileName')}
+        </label>
+        <input
+          id="export-file-name"
+          type="text"
+          placeholder={`${defaultBaseName}_selected`}
+          value={customFileName}
+          onChange={(event) => setCustomFileName(event.target.value)}
+          className="h-10 w-full rounded-xl border border-line bg-surface px-3 text-[13px] text-ink placeholder:text-faint focus:border-accent focus:outline-none"
+        />
+        <p className="text-[11.5px] text-muted">
+          {t('export.savedAs', { name: currentSuggestedFileName })}
+        </p>
+      </div>
+
+      <div className="mt-5 rounded-xl border border-line bg-paper px-3.5 py-3 text-[12.5px] text-ink-soft">
+        {t('export.total', { count: exportItems.length })}
+      </div>
+
+      {error && <p className="mt-3 text-[12.5px] text-exclude">{error}</p>}
+
+      <div className="mt-6 flex items-center justify-end gap-2.5 border-t border-line pt-4">
+        <button
+          type="button"
+          onClick={onClose}
+          className="h-10 cursor-pointer rounded-lg border border-line px-4 text-[13px] font-medium text-ink transition-colors hover:bg-paper"
+        >
+          {t('common.cancel')}
+        </button>
+        <button
+          type="button"
+          onClick={handleExport}
+          disabled={exportItems.length === 0 || isExporting}
+          className="h-10 cursor-pointer rounded-lg bg-accent px-5 text-[13px] font-medium text-white transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {isExporting ? t('export.exporting') : t('header.export')}
+        </button>
+      </div>
+    </Modal>
   );
 }

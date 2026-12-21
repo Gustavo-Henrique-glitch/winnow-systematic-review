@@ -1,24 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useArticleStore, selectMarkedCount, type ArticleStatus } from '../store/useArticleStore';
 import { useFilteredArticlesContext } from '../context/FilteredArticlesContext';
+import { useI18n } from '../i18n';
 import ConfirmModal from './ConfirmModal';
-
-function statusLabel(status: ArticleStatus): string {
-  switch (status) {
-    case 'include':
-      return 'Incluir';
-    case 'exclude':
-      return 'Excluir';
-    case 'maybe':
-      return 'Talvez';
-    case null:
-      return 'Desmarcar';
-  }
-}
-
-function pluralize(count: number, singular: string, plural: string): string {
-  return count === 1 ? singular : plural;
-}
 
 type PendingAction =
   | { kind: 'visible'; status: ArticleStatus; count: number }
@@ -42,22 +26,22 @@ function BulkButton({ label, dotClassName, disabled, ariaLabel, onClick }: BulkB
       disabled={disabled}
       aria-label={ariaLabel}
       title={ariaLabel}
-      className="flex items-center gap-1.5 py-[6px] px-[10px] text-[12px] font-medium rounded-[6px] border border-[#E5E5E5] bg-white text-[#171717] hover:bg-[#F5F5F5] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white transition-colors duration-150 cursor-pointer"
+      className="flex cursor-pointer items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1 text-[12px] font-medium text-ink transition-colors hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface"
     >
-      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotClassName}`} />
+      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClassName}`} />
       <span>{label}</span>
     </button>
   );
 }
 
 /**
- * Bulk mark actions for the currently filtered ("visible") article
- * list, plus a filter-independent "Desmarcar TODOS" escape hatch — see
- * AUDIT_REPORT.md Fase M2. All actions funnel through
- * markArticlesBulk() so each one is a single undoable step (Ctrl+Z
- * reverts the whole batch, not article-by-article).
+ * Bulk mark actions for the currently filtered ("visible") article list,
+ * plus a filter-independent "Unmark all" action. All actions funnel through
+ * markArticlesBulk() so each one is a single undoable step (Ctrl+Z reverts
+ * the whole batch).
  */
 export default function BulkActionsBar() {
+  const { t } = useI18n();
   const marks = useArticleStore((s) => s.marks);
   const articles = useArticleStore((s) => s.articles);
   const markArticlesBulk = useArticleStore((s) => s.markArticlesBulk);
@@ -66,11 +50,11 @@ export default function BulkActionsBar() {
 
   const [pending, setPending] = useState<PendingAction>(null);
 
-  // How many *visible* articles would actually change for each target
+  // How many visible articles would actually change for each target
   // status — also used to disable a button when it would be a no-op.
   const visibleCounts = useMemo(() => {
     const countFor = (status: ArticleStatus) =>
-      visibleArticles.filter((a) => (marks[a.id] ?? null) !== status).length;
+      visibleArticles.filter((article) => (marks[article.id] ?? null) !== status).length;
     return {
       include: countFor('include'),
       exclude: countFor('exclude'),
@@ -87,8 +71,8 @@ export default function BulkActionsBar() {
   const confirmVisibleAction = () => {
     if (!pending || pending.kind !== 'visible') return;
     const ids = visibleArticles
-      .filter((a) => (marks[a.id] ?? null) !== pending.status)
-      .map((a) => a.id);
+      .filter((article) => (marks[article.id] ?? null) !== pending.status)
+      .map((article) => article.id);
     markArticlesBulk(ids, pending.status);
     setPending(null);
   };
@@ -98,14 +82,17 @@ export default function BulkActionsBar() {
     setPending({ kind: 'clearAllStep1' });
   };
 
-  const confirmClearAllStep1 = () => {
-    setPending({ kind: 'clearAllStep2', count: markedCount });
-  };
-
   const confirmClearAllStep2 = () => {
-    const ids = articles.filter((a) => marks[a.id]).map((a) => a.id);
+    const ids = articles.filter((article) => marks[article.id]).map((article) => article.id);
     markArticlesBulk(ids, null);
     setPending(null);
+  };
+
+  const statusLabel = (status: ArticleStatus) => {
+    if (status === 'include') return t('list.include');
+    if (status === 'exclude') return t('list.exclude');
+    if (status === 'maybe') return t('list.maybe');
+    return t('list.unmark');
   };
 
   let modal: {
@@ -118,82 +105,84 @@ export default function BulkActionsBar() {
 
   if (pending?.kind === 'visible') {
     const label = statusLabel(pending.status);
-    const noun = pluralize(pending.count, 'artigo visível', 'artigos visíveis');
     modal = {
-      title: pending.status === null ? 'Desmarcar artigos visíveis?' : `${label} artigos visíveis?`,
+      title:
+        pending.status === null
+          ? t('bulk.unmarkVisibleTitle', { count: pending.count })
+          : t('bulk.markVisibleTitle', { count: pending.count, label }),
       message:
         pending.status === null
-          ? `Isso vai desmarcar ${pending.count} ${noun} (respeitando os filtros ativos no momento). Confirmar?`
-          : `Isso vai marcar ${pending.count} ${noun} como ${label} (respeitando os filtros ativos no momento). Confirmar?`,
-      confirmLabel: 'Confirmar',
+          ? t('bulk.unmarkVisibleMessage', { count: pending.count })
+          : t('bulk.markVisibleMessage', { count: pending.count, label }),
+      confirmLabel: t('common.confirm'),
       variant: pending.status === 'exclude' || pending.status === null ? 'danger' : 'default',
       onConfirm: confirmVisibleAction,
     };
   } else if (pending?.kind === 'clearAllStep1') {
     modal = {
-      title: 'Desmarcar TODOS os artigos?',
-      message: `Isso vai desmarcar os ${markedCount} ${pluralize(markedCount, 'artigo marcado', 'artigos marcados')} em TODA a coleção, ignorando os filtros ativos no momento. Pode ser desfeito com Ctrl+Z enquanto a sessão estiver aberta. Deseja continuar?`,
-      confirmLabel: 'Continuar',
+      title: t('bulk.clearAllTitle'),
+      message: t('bulk.clearAllMessage', { count: markedCount }),
+      confirmLabel: t('common.continue'),
       variant: 'danger',
-      onConfirm: confirmClearAllStep1,
+      onConfirm: () => setPending({ kind: 'clearAllStep2', count: markedCount }),
     };
   } else if (pending?.kind === 'clearAllStep2') {
     modal = {
-      title: 'Confirme novamente',
-      message: `Tem certeza? Isso vai desmarcar ${pending.count} ${pluralize(pending.count, 'artigo', 'artigos')}, ignorando os filtros ativos.`,
-      confirmLabel: 'Desmarcar tudo',
+      title: t('bulk.clearAllStep2Title'),
+      message: t('bulk.clearAllStep2Message', { count: pending.count }),
+      confirmLabel: t('bulk.confirmUnmarkAll'),
       variant: 'danger',
       onConfirm: confirmClearAllStep2,
     };
   }
 
   return (
-    <div className="border-b border-[#E5E5E5] bg-[#FAFAFA] px-3 py-2.5 flex flex-col gap-2 select-none">
-      <span className="text-[11px] font-medium text-[#A3A3A3] uppercase tracking-wide">
-        Ações em massa · {visibleArticles.length} visíveis
-      </span>
+    <div className="flex select-none flex-col gap-2 border-b border-line bg-paper px-4 py-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[12px] font-semibold text-ink-soft">{t('list.bulk')}</span>
+        <span className="text-[11.5px] text-muted">{t('list.visible', { count: visibleArticles.length })}</span>
+      </div>
 
       <div className="flex flex-wrap gap-1.5">
         <BulkButton
-          label="Incluir"
-          dotClassName="bg-[#16A34A]"
+          label={t('list.include')}
+          dotClassName="bg-include"
           disabled={visibleCounts.include === 0}
-          ariaLabel={`Incluir ${visibleCounts.include} artigos visíveis`}
+          ariaLabel={t('list.bulkIncludeAria', { count: visibleCounts.include })}
           onClick={() => requestVisibleAction('include', visibleCounts.include)}
         />
         <BulkButton
-          label="Excluir"
-          dotClassName="bg-[#DC2626]"
+          label={t('list.exclude')}
+          dotClassName="bg-exclude"
           disabled={visibleCounts.exclude === 0}
-          ariaLabel={`Excluir ${visibleCounts.exclude} artigos visíveis`}
+          ariaLabel={t('list.bulkExcludeAria', { count: visibleCounts.exclude })}
           onClick={() => requestVisibleAction('exclude', visibleCounts.exclude)}
         />
         <BulkButton
-          label="Talvez"
-          dotClassName="bg-[#CA8A04]"
+          label={t('list.maybe')}
+          dotClassName="bg-maybe"
           disabled={visibleCounts.maybe === 0}
-          ariaLabel={`Marcar ${visibleCounts.maybe} artigos visíveis como Talvez`}
+          ariaLabel={t('list.bulkMaybeAria', { count: visibleCounts.maybe })}
           onClick={() => requestVisibleAction('maybe', visibleCounts.maybe)}
         />
         <BulkButton
-          label="Desmarcar"
-          dotClassName="bg-[#D4D4D4]"
+          label={t('list.unmark')}
+          dotClassName="bg-mark-none"
           disabled={visibleCounts.unmark === 0}
-          ariaLabel={`Desmarcar ${visibleCounts.unmark} artigos visíveis`}
+          ariaLabel={t('list.bulkUnmarkAria', { count: visibleCounts.unmark })}
           onClick={() => requestVisibleAction(null, visibleCounts.unmark)}
         />
       </div>
 
-      <div className="pt-1.5 border-t border-[#E5E5E5]">
+      <div className="border-t border-line pt-1.5">
         <button
           type="button"
           onClick={requestClearAll}
           disabled={markedCount === 0}
-          aria-label={`Desmarcar todos os ${markedCount} artigos marcados, ignorando filtros`}
-          title="Desmarca todos os artigos marcados na coleção inteira, ignorando os filtros ativos"
-          className="text-[11px] font-medium text-[#DC2626] hover:underline disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:no-underline cursor-pointer"
+          title={t('list.clearAllTooltip')}
+          className="cursor-pointer text-[11.5px] font-medium text-exclude hover:underline disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:no-underline"
         >
-          Desmarcar TODOS ({markedCount})
+          {t('list.clearAll', { count: markedCount })}
         </button>
       </div>
 

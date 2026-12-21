@@ -1,31 +1,22 @@
 {
-  "name": "article-screener",
-  "version": "0.1.0",
+  "name": "winnow",
+  "version": "1.0.0",
   "private": true,
-  "description": "Desktop app for fast, offline-first screening and triage of scientific articles exported from Rayyan, EndNote, Zotero and other reference managers as .ris files",
-  "author": "Gustavo Henrique Mendes Pinheiro",
+  "description": "Desktop app to screen and triage scientific articles: multi-format import/export, offline-first translation and keyboard-driven review",
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/SEU-USUARIO/article-screener.git"
-  },
-  "bugs": {
-    "url": "https://github.com/SEU-USUARIO/article-screener/issues"
-  },
-  "homepage": "https://github.com/SEU-USUARIO/article-screener#readme",
   "keywords": [
     "systematic-review",
     "literature-review",
-    "scoping-review",
     "article-screening",
     "ris",
+    "bibtex",
     "electron",
-    "research-tools",
-    "rayyan",
-    "asreview",
-    "pibic"
+    "research-tools"
   ],
   "main": "dist-electron/main.js",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && electron-builder --win portable",
@@ -33,18 +24,17 @@
     "build:renderer": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "translate-locales": "node scripts/translate-locales.mjs"
   },
   "dependencies": {
     "@mkljczk/bergamot-translator": "^0.4.16",
     "@tanstack/react-virtual": "^3.14.0",
     "franc-min": "^6.2.0",
-    "i18next": "^26.4.4",
     "lucide-react": "^0.500.0",
     "papaparse": "^5.5.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-i18next": "^17.0.16",
     "uuid": "^11.1.0",
     "zustand": "^5.0.0"
   },
@@ -66,14 +56,16 @@
     "vitest": "^3.2.0"
   },
   "build": {
-    "appId": "com.articlescreener.app",
-    "productName": "Article Screener",
+    "appId": "app.winnow.desktop",
+    "productName": "Winnow",
     "directories": {
-      "output": "release"
+      "output": "release",
+      "buildResources": "build"
     },
     "files": [
       "dist/**/*",
-      "dist-electron/**/*"
+      "dist-electron/**/*",
+      "package.json"
     ],
     "win": {
       "target": [
@@ -83,10 +75,11 @@
             "x64"
           ]
         }
-      ]
+      ],
+      "icon": "build/icon.ico"
     },
     "portable": {
-      "artifactName": "ArticleScreener-${version}-portable.exe"
+      "artifactName": "Winnow-${version}-windows-portable.exe"
     },
     "linux": {
       "target": [
@@ -97,13 +90,11 @@
           ]
         }
       ],
+      "icon": "build/icon.png",
       "category": "Office",
-      "artifactName": "ArticleScreener-${version}-x86_64.AppImage"
+      "synopsis": "Screen scientific articles offline",
+      "description": "Winnow is a desktop app to screen and triage scientific articles with keyboard shortcuts, multi-format import/export and translation.",
+      "artifactName": "Winnow-${version}-linux-x86_64.AppImage"
     }
-  },
-  "allowScripts": {
-    "electron@33.4.11": true,
-    "esbuild@0.25.12": true,
-    "electron-winstaller@5.4.0": true
   }
 }

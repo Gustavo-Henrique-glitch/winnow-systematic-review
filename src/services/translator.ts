@@ -1,37 +1,46 @@
 import { LatencyOptimisedTranslator, TranslatorBacking } from '@mkljczk/bergamot-translator';
 import type { SerializedTranslationModel } from '../types/translation';
 
-const SOURCE_LANG = 'en';
-const TARGET_LANG = 'pt';
-// Bergamot's model registry. Confirmed live and serving an EN→PT entry
-// (~17-22MB across model/lex/vocab files). Explicitly pinned (rather
-// than relying on the package's own default pointing at this same URL)
-// so a future package update changing the default can't silently break
-// this. IMPORTANT: this must stay an S3-style registry where each file
-// entry's "name" is a full absolute URL — the library's fetch() uses
-// `file.name` directly as the request URL with no base-path joining.
-// Mozilla's newer GCS-hosted registry (storage.googleapis.com/...)
-// stores bare filenames instead (e.g. "model.enpt...bin"), which this
-// library version can't resolve — confirmed via a live Electron test
-// where that produced `net::ERR_FILE_NOT_FOUND` (resolved as a
-// file://-relative path, since there's no http(s) base to join with).
+/**
+ * Languages covered by Mozilla Bergamot offline models available in the
+ * registry below. Any pair among them (directly or through English) can be
+ * translated without an internet connection.
+ */
+export const OFFLINE_LANGUAGES = [
+  'en',
+  'fr',
+  'it',
+  'pt',
+  'ru',
+  'cs',
+  'de',
+  'es',
+  'et',
+  'bg',
+  'uk',
+] as const;
+
+export function canTranslateOffline(from: string, to: string): boolean {
+  if (!from || !to || from === to) return false;
+  return (
+    (OFFLINE_LANGUAGES as readonly string[]).includes(from) &&
+    (OFFLINE_LANGUAGES as readonly string[]).includes(to)
+  );
+}
+
+// Bergamot's model registry (S3-style: each file entry is an absolute URL).
 const REGISTRY_URL = 'https://bergamot.s3.amazonaws.com/models/index.json';
 const MAX_INIT_ATTEMPTS = 3;
 const MAX_CONSECUTIVE_TRANSLATE_FAILURES = 3;
 const INIT_RETRY_BASE_DELAY_MS = 500;
+const MAX_CHUNK_LENGTH = 1600;
 
 export type DownloadProgressCallback = (current: number, total: number) => void;
 
 /**
- * Resolves the translator Worker script relative to wherever the app is
- * actually being served from (works identically for the Vite dev server
- * over http:// and the packaged app loaded over file://, unlike a
- * bundler-relative import.meta.url which the library's own default
- * can't resolve reliably since it isn't a static string literal Vite
- * can detect as a worker asset). Falls back to a plain relative path
- * when `window` doesn't exist (unit tests run in a Node environment;
- * the real library is always mocked away there, so this value is never
- * actually used to load anything).
+ * Resolves the translator worker script relative to wherever the app is
+ * served from (works for both the dev server over http:// and the packaged
+ * app over file://).
  */
 function resolveWorkerUrl(): string {
   if (typeof window === 'undefined') {
@@ -45,26 +54,98 @@ function delay(ms: number): Promise<void> {
 }
 
 /**
- * Builds a Google Translate web URL as the documented offline-translator
- * fallback (Fase M4d). Note: Google's `text` query param has a practical
- * length limit — very long abstracts may be silently truncated by
- * Google's own page, which is an accepted limitation of this fallback
- * (it only ever activates after the offline path has already failed
- * repeatedly).
+ * Builds a Google Translate web URL as a manual fallback when translation
+ * fails. `sl` is the detected source language (or `auto`).
  */
-export function buildGoogleTranslateUrl(text: string): string {
-  const params = new URLSearchParams({ sl: SOURCE_LANG, tl: TARGET_LANG, text });
+export function buildGoogleTranslateUrl(text: string, source = 'auto', target = 'en'): string {
+  const params = new URLSearchParams({ sl: source, tl: target, text });
   return `https://translate.google.com/?${params.toString()}`;
 }
 
 /**
+ * Splits text into chunks below the online endpoint's request limit,
+ * preferring sentence boundaries. Used only for the online fallback.
+ */
+export function splitForTranslation(text: string, maxLength = MAX_CHUNK_LENGTH): string[] {
+  if (text.length <= maxLength) return [text];
+
+  const sentences = text.split(/(?<=[.!?。！？])\s+/);
+  const chunks: string[] = [];
+  let current = '';
+
+  for (const sentence of sentences) {
+    if (sentence.length > maxLength) {
+      if (current) {
+        chunks.push(current);
+        current = '';
+      }
+      for (let index = 0; index < sentence.length; index += maxLength) {
+        chunks.push(sentence.slice(index, index + maxLength));
+      }
+      continue;
+    }
+    if (current && current.length + 1 + sentence.length > maxLength) {
+      chunks.push(current);
+      current = sentence;
+    } else {
+      current = current ? `${current} ${sentence}` : sentence;
+    }
+  }
+
+  if (current) chunks.push(current);
+  return chunks;
+}
+
+async function requestOnlineChunk(chunk: string, target: string): Promise<string> {
+  if (typeof window !== 'undefined' && window.electronAPI?.translateOnline) {
+    return window.electronAPI.translateOnline(chunk, target);
+  }
+
+  const url =
+    'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&dt=t&tl=' +
+    encodeURIComponent(target);
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ q: chunk }).toString(),
+  });
+  if (!response.ok) {
+    throw new Error(`Online translation failed with HTTP ${response.status}`);
+  }
+  const data = (await response.json()) as [Array<[string]>];
+  return data[0].map((segment) => segment[0]).join('');
+}
+
+/**
+ * Online translation into `target`, using the Electron main process when
+ * available (no CORS limits) and direct fetch otherwise. Long abstracts are
+ * split into chunks and each paragraph is preserved.
+ */
+export async function translateOnline(text: string, target: string): Promise<string> {
+  const paragraphs = text.split(/\n\s*\n/);
+  const translatedParagraphs: string[] = [];
+
+  for (const paragraph of paragraphs) {
+    const chunks = splitForTranslation(paragraph);
+    const parts: string[] = [];
+    for (const chunk of chunks) {
+      if (!chunk.trim()) {
+        parts.push(chunk);
+        continue;
+      }
+      parts.push(await requestOnlineChunk(chunk, target));
+    }
+    translatedParagraphs.push(parts.join(' '));
+  }
+
+  return translatedParagraphs.join('\n\n');
+}
+
+/**
  * TranslatorBacking subclass that persists downloaded model files to
- * Electron's userData directory via IPC (see electron/main.ts), so the
- * ~17-22MB EN→PT model is only ever downloaded once per machine rather
- * than once per launch. Transparently falls back to the base class's
- * default (re-download every launch, kept only in memory) when
- * `electronAPI.translationModelCache` isn't available — e.g. the web
- * dev-mode fallback that doesn't go through Electron's preload bridge.
+ * Electron's userData directory via IPC, so each model downloads once per
+ * machine instead of once per launch. Falls back to the base class behavior
+ * when the Electron cache bridge is not available.
  */
 export class ElectronCachingBacking extends TranslatorBacking {
   async loadTranslationModel(
@@ -82,8 +163,6 @@ export class ElectronCachingBacking extends TranslatorBacking {
     const result = (await super.loadTranslationModel(model, options)) as SerializedTranslationModel;
 
     if (cache) {
-      // Best-effort: a failed write just means re-downloading next launch,
-      // not a broken translation this session.
       cache.write(key, result).catch(() => undefined);
     }
 
@@ -91,76 +170,70 @@ export class ElectronCachingBacking extends TranslatorBacking {
   }
 }
 
+interface PairEntry {
+  translator: LatencyOptimisedTranslator | null;
+  ready: boolean;
+  initPromise: Promise<void> | null;
+}
+
 /**
- * Wraps @mkljczk/bergamot-translator's LatencyOptimisedTranslator with:
- * - retry-with-backoff on init (covers model download + worker/WASM startup)
- * - a `shouldUseFallback()` signal so the UI can offer the Google
- *   Translate external fallback after repeated failures (init exhausts
- *   its retries, or MAX_CONSECUTIVE_TRANSLATE_FAILURES translate() calls
- *   fail in a row)
- * - an in-memory cache keyed by exact source text, so re-translating
- *   the same string (e.g. re-opening an already-translated article)
- *   never re-invokes the worker
- * - the Electron-backed on-disk *model* cache (see ElectronCachingBacking)
- *
- * Deliberately does not know about Article objects or ids — associating
- * a translation with a particular article/field is the caller's job
- * (see useArticleStore's translationCache), this only transforms text.
+ * Wraps Bergamot's LatencyOptimisedTranslator for one model pair at a time:
+ * retry with backoff on init, a fallback signal after repeated failures, an
+ * in-memory text cache, and the on-disk model cache.
  */
 export class BergamotTranslatorService {
-  private translator: LatencyOptimisedTranslator | null = null;
-  private ready = false;
-  private initPromise: Promise<void> | null = null;
+  private entries = new Map<string, PairEntry>();
   private consecutiveFailures = 0;
   private fallbackSuggested = false;
   private textCache = new Map<string, string>();
 
-  /** Whether {@link init} has completed successfully — {@link translate} throws until then. */
-  isReady(): boolean {
-    return this.ready;
+  private entryFor(from: string, to: string): PairEntry {
+    const key = `${from}-${to}`;
+    let entry = this.entries.get(key);
+    if (!entry) {
+      entry = { translator: null, ready: false, initPromise: null };
+      this.entries.set(key, entry);
+    }
+    return entry;
+  }
+
+  /** Whether the given pair has finished initialization. */
+  isReady(from: string, to: string): boolean {
+    return this.entries.get(`${from}-${to}`)?.ready ?? false;
   }
 
   /**
-   * True once init() has exhausted its retries, or after
-   * {@link MAX_CONSECUTIVE_TRANSLATE_FAILURES} translate() calls fail in
-   * a row. Callers should offer {@link buildGoogleTranslateUrl} as a
-   * manual escape hatch when this is true.
+   * True after init for a pair exhausted its retries, or after
+   * MAX_CONSECUTIVE_TRANSLATE_FAILURES translate() calls fail in a row.
    */
   shouldUseFallback(): boolean {
     return this.fallbackSuggested;
   }
 
   /**
-   * Downloads/loads the EN→PT model and confirms the full WASM+Worker
-   * pipeline actually works (not just that the translator object was
-   * constructed). Safe to call multiple times — a concurrent call
-   * while one is already in flight awaits the same attempt rather than
-   * starting a second one.
-   *
-   * @param onProgress - Called with (bytesLoaded, bytesTotal) while the
-   *   model downloads. Not called at all on a cache hit (model already
-   *   on disk — see {@link ElectronCachingBacking}).
-   * @throws After {@link MAX_INIT_ATTEMPTS} failed attempts (with
-   *   exponential backoff between them) — check {@link shouldUseFallback}
-   *   after a catch to see if the caller should offer the external
-   *   fallback.
+   * Downloads/loads the model for `from` → `to` and confirms the full
+   * WASM + worker pipeline works. Concurrent calls for the same pair share
+   * one attempt; a failed sequence can be retried by calling init again.
    */
-  async init(onProgress?: DownloadProgressCallback): Promise<void> {
-    if (this.ready) return;
-    if (this.initPromise) return this.initPromise;
+  async init(from: string, to: string, onProgress?: DownloadProgressCallback): Promise<void> {
+    const entry = this.entryFor(from, to);
+    if (entry.ready) return;
+    if (entry.initPromise) return entry.initPromise;
 
-    this.initPromise = this.initWithRetry(onProgress);
+    entry.initPromise = this.initWithRetry(from, to, entry, onProgress);
     try {
-      await this.initPromise;
+      await entry.initPromise;
     } finally {
-      // Always clear, success or failure, so a later call (e.g. the user
-      // clicking "Tentar novamente") starts a fresh attempt sequence
-      // instead of being stuck replaying an already-settled promise.
-      this.initPromise = null;
+      entry.initPromise = null;
     }
   }
 
-  private async initWithRetry(onProgress?: DownloadProgressCallback): Promise<void> {
+  private async initWithRetry(
+    from: string,
+    to: string,
+    entry: PairEntry,
+    onProgress?: DownloadProgressCallback,
+  ): Promise<void> {
     let lastError: unknown;
 
     for (let attempt = 1; attempt <= MAX_INIT_ATTEMPTS; attempt++) {
@@ -170,21 +243,17 @@ export class BergamotTranslatorService {
           workerUrl: resolveWorkerUrl(),
         });
         const translator = new LatencyOptimisedTranslator(
-          { from: SOURCE_LANG, to: TARGET_LANG },
+          { from, to },
           { onDownloadProgress: onProgress },
           backing,
         );
 
-        // Constructing the translator doesn't itself trigger a download —
-        // model + worker/WASM loading happens lazily on first translate().
-        // Force it here with a throwaway string so init() actually
-        // confirms the whole pipeline (download, WASM init, worker)
-        // works before reporting ready, matching the spec's "init():
-        // baixa/carrega modelo".
-        await translator.translate({ from: SOURCE_LANG, to: TARGET_LANG, text: 'test', html: false });
+        // Constructing the translator loads the model lazily; force the full
+        // pipeline with a throwaway string before reporting ready.
+        await translator.translate({ from, to, text: 'test', html: false });
 
-        this.translator = translator;
-        this.ready = true;
+        entry.translator = translator;
+        entry.ready = true;
         this.fallbackSuggested = false;
         return;
       } catch (err) {
@@ -196,40 +265,29 @@ export class BergamotTranslatorService {
     }
 
     this.fallbackSuggested = true;
-    throw lastError instanceof Error ? lastError : new Error('Falha ao inicializar o tradutor offline.');
+    throw lastError instanceof Error ? lastError : new Error('Could not initialize the offline translator.');
   }
 
   /**
-   * Translates `text` from English to Portuguese.
-   *
-   * @param text - Source text (title or abstract). Translating the same
-   *   exact string again is served from an in-memory cache, not
-   *   re-sent to the worker.
-   * @returns The translated text.
-   * @throws If {@link init} hasn't completed successfully yet, or if
-   *   the underlying translation call fails (check
-   *   {@link shouldUseFallback} afterward — this increments a
-   *   consecutive-failure counter that can trip it).
+   * Translates `text` from `from` to `to` using the offline model. Results
+   * are cached in memory by pair and exact source text.
    */
-  async translate(text: string): Promise<string> {
-    if (!this.ready || !this.translator) {
-      throw new Error('Tradutor ainda não inicializado — chame init() primeiro.');
+  async translate(text: string, from: string, to: string): Promise<string> {
+    const entry = this.entries.get(`${from}-${to}`);
+    if (!entry?.ready || !entry.translator) {
+      throw new Error('Translator is not initialized — call init() first.');
     }
 
-    const cached = this.textCache.get(text);
+    const cacheKey = `${from}>${to}|${text}`;
+    const cached = this.textCache.get(cacheKey);
     if (cached !== undefined) {
       return cached;
     }
 
     try {
-      const response = await this.translator.translate({
-        from: SOURCE_LANG,
-        to: TARGET_LANG,
-        text,
-        html: false,
-      });
+      const response = await entry.translator.translate({ from, to, text, html: false });
       this.consecutiveFailures = 0;
-      this.textCache.set(text, response.target.text);
+      this.textCache.set(cacheKey, response.target.text);
       return response.target.text;
     } catch (err) {
       this.consecutiveFailures += 1;
@@ -242,10 +300,10 @@ export class BergamotTranslatorService {
 
   /** Test-only reset of internal state between test cases. */
   resetForTesting(): void {
-    this.translator?.delete();
-    this.translator = null;
-    this.ready = false;
-    this.initPromise = null;
+    for (const entry of this.entries.values()) {
+      entry.translator?.delete();
+    }
+    this.entries.clear();
     this.consecutiveFailures = 0;
     this.fallbackSuggested = false;
     this.textCache.clear();

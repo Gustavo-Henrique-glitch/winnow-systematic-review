@@ -3,13 +3,15 @@ import type { SerializedTranslationModel } from '../src/types/translation';
 
 contextBridge.exposeInMainWorld('electronAPI', {
   platform: process.platform,
-  openRisFile: () => ipcRenderer.invoke('dialog:openRisFile'),
+  openImportFile: () => ipcRenderer.invoke('dialog:openImportFile'),
   saveFile: (args: {
     defaultName: string;
     content: string;
     filters: { name: string; extensions: string[] }[];
   }) => ipcRenderer.invoke('dialog:saveFile', args),
   openExternal: (url: string) => ipcRenderer.invoke('shell:openExternal', url),
+  translateOnline: (text: string, target: string) =>
+    ipcRenderer.invoke('translation:translateOnline', text, target),
   onBeforeClose: (callback: () => void) => {
     ipcRenderer.on('app:before-close', callback);
   },

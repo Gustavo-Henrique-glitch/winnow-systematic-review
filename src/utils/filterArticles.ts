@@ -7,7 +7,7 @@ import {
 } from '../parsers/booleanParser';
 import { detectStudyTypes } from '../parsers/studyTypeDetector';
 import { extractParticipantCount } from '../parsers/participantsExtractor';
-import { detectArticleLanguage } from '../parsers/languageDetector';
+import { detectLanguageCode } from '../parsers/languageDetector';
 
 function statusFilterKey(status: ArticleStatus): keyof Filters['statusFilter'] {
   switch (status) {
@@ -45,10 +45,8 @@ function applySort(articles: Article[], sortBy: Filters['sortBy']): Article[] {
     return sortBy === 'title-desc' ? sorted.reverse() : sorted;
   }
 
-  // year-asc / year-desc — articles without a detected year are parked
-  // at the end regardless of direction, rather than jumping to the top
-  // when sorting descending (see AUDIT_REPORT.md-style reasoning: an
-  // "unknown" shouldn't masquerade as "newest").
+  // year-asc / year-desc: articles without a detected year stay at the end
+  // regardless of direction, so "unknown" never ranks as "newest".
   const dated = articles.filter((a) => a.year !== null);
   const undated = articles.filter((a) => a.year === null);
   dated.sort((a, b) => (sortBy === 'year-asc' ? a.year! - b.year! : b.year! - a.year!));
@@ -70,7 +68,7 @@ export function filterArticles(
     .filter(Boolean);
 
   const filtered = articles.filter((article) => {
-    // 6a. Filtro por ano
+    // Year range
     if (filters.yearFrom !== null) {
       if (article.year === null || article.year < filters.yearFrom) {
         return false;
@@ -83,7 +81,7 @@ export function filterArticles(
       }
     }
 
-    // 6b. Filtro de exclusão (termos negativos)
+    // Negative exclusion terms
     if (normalizedExcludeTerms.length > 0) {
       const normTitle = normalizeSearchText(article.title);
       const normAbs = normalizeSearchText(article.abstract);
@@ -95,7 +93,7 @@ export function filterArticles(
       }
     }
 
-    // 6c. Busca booleana
+    // Boolean query
     if (booleanAst !== null) {
       let targetText = '';
       switch (filters.scope) {
@@ -120,14 +118,14 @@ export function filterArticles(
       }
     }
 
-    // Fase M3a — tipo de estudo (OR entre categorias selecionadas)
+    // Study type (OR between selected categories)
     if (filters.studyTypes.length > 0) {
       const detected = detectStudyTypes(article);
       const matchesAny = filters.studyTypes.some((t) => detected.has(t));
       if (!matchesAny) return false;
     }
 
-    // Fase M3b — N de participantes (artigo sem N detectável sempre passa)
+    // Participant count (articles with no detectable N always pass)
     if (filters.participantsMin !== null || filters.participantsMax !== null) {
       const n = extractParticipantCount(article.abstract);
       if (n !== null) {
@@ -136,27 +134,27 @@ export function filterArticles(
       }
     }
 
-    // Fase M3c — termos obrigatórios (whitelist, OR entre tags, campo único)
+    // Required terms (whitelist: OR between terms, single field)
     if (normalizedRequiredTerms.length > 0) {
       const normField = normalizeSearchText(fieldText(article, filters.requiredTermsField));
       const hasAny = normalizedRequiredTerms.some((term) => normField.includes(term));
       if (!hasAny) return false;
     }
 
-    // Fase M3d — status de marcação
+    // Mark status
     const status = marks[article.id] ?? null;
     if (!filters.statusFilter[statusFilterKey(status)]) {
       return false;
     }
 
-    // Fase M3e — idioma do abstract
+    // Article language (ISO 639-1 code, or "all")
     if (filters.language !== 'all') {
-      if (detectArticleLanguage(article) !== filters.language) return false;
+      if (detectLanguageCode(article) !== filters.language) return false;
     }
 
     return true;
   });
 
-  // Fase M3f — ordenação
+  // Sorting
   return applySort(filtered, filters.sortBy);
 }

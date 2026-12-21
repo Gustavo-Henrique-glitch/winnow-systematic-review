@@ -1,22 +1,40 @@
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
-import { parseRisString, decodeBuffer, getEmptyResultWarning } from '../src/parsers/risParser';
+import { decodeBuffer } from '../src/parsers/risParser';
+import { parseImportString } from '../src/parsers/importParser';
 import type { SerializedTranslationModel } from '../src/types/translation';
 
 let mainWindow: BrowserWindow | null = null;
 let forceQuit = false;
 
+const IMPORT_FILTERS = [
+  {
+    name: 'References (RIS, BibTeX, EndNote, MEDLINE, CSV)',
+    extensions: ['ris', 'bib', 'enw', 'nbib', 'medline', 'csv', 'txt'],
+  },
+  { name: 'RIS', extensions: ['ris', 'txt'] },
+  { name: 'BibTeX', extensions: ['bib'] },
+  { name: 'EndNote', extensions: ['enw'] },
+  { name: 'PubMed / MEDLINE', extensions: ['nbib', 'medline'] },
+  { name: 'CSV', extensions: ['csv'] },
+];
+
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 1280,
-    height: 800,
-    minWidth: 960,
-    minHeight: 600,
+    width: 1320,
+    height: 840,
+    minWidth: 1024,
+    minHeight: 640,
+    center: true,
+    autoHideMenuBar: true,
+    backgroundColor: '#F2F3EF',
+    icon: path.join(__dirname, '../dist/logo.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
+      sandbox: true,
     },
     show: false,
   });
@@ -25,7 +43,7 @@ function createWindow() {
     mainWindow?.show();
   });
 
-  // Proteção contra fechamento acidental com marcações não salvas (Fase 9)
+  // Ask the renderer before closing so unsaved marks are not lost.
   mainWindow.on('close', (e) => {
     if (forceQuit) return;
     e.preventDefault();
@@ -39,15 +57,12 @@ function createWindow() {
   }
 }
 
-// IPC Handlers
-ipcMain.handle('dialog:openRisFile', async () => {
+// Import handler: reads any supported reference format and parses it.
+ipcMain.handle('dialog:openImportFile', async () => {
   if (!mainWindow) return null;
   const result = await dialog.showOpenDialog(mainWindow, {
-    title: 'Importar arquivo .ris',
-    filters: [
-      { name: 'Arquivos RIS (*.ris, *.txt)', extensions: ['ris', 'txt'] },
-      { name: 'Todos os arquivos', extensions: ['*'] },
-    ],
+    title: 'Import references',
+    filters: IMPORT_FILTERS,
     properties: ['openFile'],
   });
 
@@ -62,8 +77,8 @@ ipcMain.handle('dialog:openRisFile', async () => {
     const buffer = await fs.promises.readFile(filePath);
     const arrayBuffer = buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
     const decoded = decodeBuffer(arrayBuffer);
-    const articles = parseRisString(decoded);
-    const warning = getEmptyResultWarning(decoded, articles.length) ?? undefined;
+    const articles = parseImportString(decoded, fileName);
+    const warning = articles.length === 0 && decoded.trim().length > 0 ? 'noRecords' : undefined;
     return {
       canceled: false,
       filePath,
@@ -72,7 +87,7 @@ ipcMain.handle('dialog:openRisFile', async () => {
       warning,
     };
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Falha ao ler o arquivo';
+    const message = err instanceof Error ? err.message : 'Could not read the file';
     return {
       canceled: false,
       error: message,
@@ -96,7 +111,7 @@ ipcMain.handle(
   ) => {
     if (!mainWindow) return null;
     const result = await dialog.showSaveDialog(mainWindow, {
-      title: 'Salvar arquivo exportado',
+      title: 'Export articles',
       defaultPath: defaultName,
       filters,
     });
@@ -109,7 +124,7 @@ ipcMain.handle(
       await fs.promises.writeFile(result.filePath, content, 'utf-8');
       return { canceled: false, filePath: result.filePath };
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Falha ao salvar o arquivo';
+      const message = err instanceof Error ? err.message : 'Could not save the file';
       return { canceled: false, error: message };
     }
   },
@@ -130,13 +145,39 @@ ipcMain.handle('app:forceClose', () => {
   }
 });
 
-// Fase M4 — disk cache for Bergamot translation models in userData, so
-// the ~17-22MB EN→PT model is downloaded once per machine, not once per
-// launch. The renderer can't touch the filesystem directly
-// (nodeIntegration: false), so this persists/restores the raw
-// ArrayBuffers on its behalf. Stored as one file per buffer plus a
-// manifest describing which optional parts (qualityModel/config/vocab
-// count) were present, since that varies per language model.
+// Online translation used for language pairs without an offline model.
+// Runs in the main process so the renderer has no cross-origin or CSP
+// restrictions; the request goes to the public Google Translate endpoint
+// with automatic source language detection.
+const TRANSLATE_TARGET_PATTERN = /^[a-z]{2}$/;
+
+ipcMain.handle('translation:translateOnline', async (_event, text: string, target: string): Promise<string> => {
+  if (typeof text !== 'string' || text.trim() === '') return '';
+  if (!TRANSLATE_TARGET_PATTERN.test(target)) {
+    throw new Error('Unsupported target language');
+  }
+
+  const url =
+    'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&dt=t&tl=' +
+    encodeURIComponent(target);
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ q: text }).toString(),
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!response.ok) {
+    throw new Error(`Online translation failed with HTTP ${response.status}`);
+  }
+  const data = (await response.json()) as [Array<[string]>];
+  return data[0].map((segment) => segment[0]).join('');
+});
+
+// On-disk cache for Bergamot translation models in userData, so each
+// model is downloaded once per machine, not once per launch. Stored as one
+// file per buffer plus a manifest describing optional parts.
+const CACHE_KEY_PATTERN = /^[a-z]{2}-[a-z]{2}$/;
+
 function translationCacheDir(key: string): string {
   return path.join(app.getPath('userData'), 'translation-models', key);
 }
@@ -152,6 +193,7 @@ function toArrayBuffer(buffer: Buffer): ArrayBuffer {
 }
 
 ipcMain.handle('translationCache:read', async (_event, key: string): Promise<SerializedTranslationModel | null> => {
+  if (!CACHE_KEY_PATTERN.test(key)) return null;
   const dir = translationCacheDir(key);
   try {
     const manifest: TranslationCacheManifest = JSON.parse(
@@ -174,7 +216,7 @@ ipcMain.handle('translationCache:read', async (_event, key: string): Promise<Ser
     }
     return result;
   } catch {
-    // Cache miss or corrupted cache — either way, caller re-downloads.
+    // Cache miss or corrupted cache — the caller downloads again.
     return null;
   }
 });
@@ -182,6 +224,7 @@ ipcMain.handle('translationCache:read', async (_event, key: string): Promise<Ser
 ipcMain.handle(
   'translationCache:write',
   async (_event, key: string, data: SerializedTranslationModel): Promise<boolean> => {
+    if (!CACHE_KEY_PATTERN.test(key)) return false;
     const dir = translationCacheDir(key);
     try {
       await fs.promises.mkdir(dir, { recursive: true });
@@ -204,11 +247,13 @@ ipcMain.handle(
       await fs.promises.writeFile(path.join(dir, 'manifest.json'), JSON.stringify(manifest));
       return true;
     } catch {
-      // Non-fatal — translation still works this session, just re-downloads next time.
+      // Non-fatal — translation still works this session, re-downloads next time.
       return false;
     }
   },
 );
+
+app.setName('Winnow');
 
 app.on('window-all-closed', () => {
   app.quit();

@@ -4,7 +4,7 @@ import type { StudyType } from '../parsers/studyTypeDetector';
 
 export type ArticleStatus = 'include' | 'exclude' | 'maybe' | null;
 
-/** Fase M3 — "status de marcação" advanced filter: which mark statuses are visible. */
+/** "Mark status" filter: which mark statuses are visible. */
 export type StatusFilter = {
   include: boolean;
   exclude: boolean;
@@ -13,48 +13,35 @@ export type StatusFilter = {
 };
 
 export type Filters = {
-  query: string; // expressão booleana
+  query: string; // boolean expression
   scope: 'all' | 'title' | 'abstract' | 'keywords';
   yearFrom: number | null;
   yearTo: number | null;
   excludeTerms: string[];
 
-  // Fase M3 — filtros avançados (todos em AND com os acima; cada um
-  // fica inativo em seu valor "vazio"/default, exceto statusFilter que
-  // já nasce com tudo visível).
+  // Advanced filters (ANDed with the ones above; each is inactive at its
+  // default value, except statusFilter which starts with everything visible).
   studyTypes: StudyType[];
   participantsMin: number | null;
   participantsMax: number | null;
   requiredTerms: string[];
   requiredTermsField: 'title' | 'abstract' | 'keywords';
   statusFilter: StatusFilter;
-  language: 'all' | 'en' | 'pt' | 'other';
+  /** 'all' or an ISO 639-1 language code detected on the article. */
+  language: string;
   sortBy: 'original' | 'title-asc' | 'title-desc' | 'year-asc' | 'year-desc';
 };
 
-/** Fase M4 — cached EN→PT translation for one article's title/abstract. */
+/** Cached translation for one article's title/abstract in the current language. */
 export type ArticleTranslation = {
   title?: string;
   abstract?: string;
 };
 
 /**
- * One undo step. `changes` holds every article whose mark actually
- * changed as part of this step — a single-article action (keyboard
- * shortcut, detail panel button) produces a one-element array; a bulk
- * action (Fase M2 — "Incluir visíveis", "Desmarcar TODOS", etc.)
- * produces one entry per affected article, but they all live in the
- * same HistoryEntry so a single undo() call reverts the whole batch
- * atomically, not article-by-article.
- *
- * Note: there's no `previousSelectedId` field here. An earlier version
- * captured it, but every single-article call site marks the article
- * that's currently selected, so it was always identical to the
- * article's own id and never actually restored a different selection
- * on undo — dead weight (see AUDIT_REPORT.md, finding M4). undo()
- * intentionally focuses the first changed article instead of "wherever
- * the selection was before marking", which reads better for triage:
- * you see what you just undid.
+ * One undo step. `changes` holds every article whose mark changed in this
+ * step, so a single undo() reverts a single mark or a whole bulk action
+ * atomically. undo() focuses the first changed article.
  */
 export interface HistoryEntry {
   changes: { articleId: string; previousStatus: ArticleStatus }[];
@@ -62,26 +49,26 @@ export interface HistoryEntry {
 }
 
 export type ArticleStore = {
-  // Dados
+  // Data
   articles: Article[];
   sourceFileName: string | null;
 
-  // Marcações (map por id para lookup O(1))
+  // Marks (map by id for O(1) lookup)
   marks: Record<string, ArticleStatus>;
 
-  // Histórico para desfaço (mínimo 50 níveis)
+  // Undo history (minimum 50 levels)
   undoStack: HistoryEntry[];
 
-  // Controle de alterações não exportadas (Fase 9)
+  // Whether there are marks not yet exported.
   hasUnsavedMarks: boolean;
 
-  // Filtros
+  // Filters
   filters: Filters;
 
-  // Seleção
+  // Selection
   selectedId: string | null;
 
-  // Fase M4 — traduções em cache por artigo (limpo ao importar novo arquivo)
+  // Per-article translation cache (cleared on a new import).
   translationCache: Record<string, ArticleTranslation>;
 
   // Actions
@@ -91,12 +78,13 @@ export type ArticleStore = {
   resetFilters: () => void;
   setMark: (id: string, status: ArticleStatus) => void;
   markArticle: (id: string, status: ArticleStatus, visibleArticles?: Article[]) => void;
-  /** Fase M2 — mark many articles at once as a single undoable step. */
+  /** Marks many articles at once as a single undoable step. */
   markArticlesBulk: (ids: string[], status: ArticleStatus) => void;
   undo: () => void;
   navigateArticle: (direction: 'prev' | 'next', visibleArticles: Article[]) => void;
   setHasUnsavedMarks: (val: boolean) => void;
   setTranslation: (articleId: string, field: 'title' | 'abstract', text: string) => void;
+  clearTranslations: () => void;
   clearAll: () => void;
 };
 
@@ -164,6 +152,7 @@ export const useArticleStore = create<ArticleStore>((set) => ({
       marks: {},
       undoStack: [],
       hasUnsavedMarks: false,
+      filters: initialFilters,
       selectedId: articles.length > 0 ? articles[0].id : null,
       translationCache: {},
     }),
@@ -194,8 +183,8 @@ export const useArticleStore = create<ArticleStore>((set) => ({
       const entry = buildHistoryEntry(state.marks, [id], status);
       if (!entry) return state;
 
-      // Calcula próximo artigo na lista visível (avança após marcar —
-      // só faz sentido para uma ação de artigo único, não em massa).
+      // Move to the next visible article after marking (single-article
+      // action only, not bulk).
       let nextSelectedId = state.selectedId;
       if (visibleArticles && visibleArticles.length > 0) {
         const currentIndex = visibleArticles.findIndex((a) => a.id === id);
@@ -241,9 +230,8 @@ export const useArticleStore = create<ArticleStore>((set) => ({
         newMarks[change.articleId] = change.previousStatus;
       }
 
-      // Foca o primeiro artigo afetado — para uma ação de artigo único
-      // é o próprio artigo desfeito; para um lote, dá alguma orientação
-      // em vez de deixar a seleção em um artigo arbitrário.
+      // Focus the first affected article: for a single mark that is the
+      // undone article itself; for a batch it gives some orientation.
       const focusId = lastEntry.changes[0]?.articleId ?? state.selectedId;
 
       return {
@@ -284,6 +272,8 @@ export const useArticleStore = create<ArticleStore>((set) => ({
       },
     })),
 
+  clearTranslations: () => set({ translationCache: {} }),
+
   clearAll: () =>
     set({
       articles: [],
@@ -299,11 +289,8 @@ export const useArticleStore = create<ArticleStore>((set) => ({
 
 /**
  * Single source of truth for "how many articles are marked" — used by
- * both Header (export button / counters) and App (unsaved-work guard
- * on exit/import) so the two can't drift out of sync (see
- * AUDIT_REPORT.md, finding M6). As a Zustand selector, components using
- * it only re-render when the resulting count actually changes, not on
- * every individual mark toggle.
+ * Header and App so both stay in sync. As a Zustand selector, components
+ * using it only re-render when the resulting count changes.
  */
 export const selectMarkedCount = (state: ArticleStore): number =>
   Object.values(state.marks).filter(Boolean).length;

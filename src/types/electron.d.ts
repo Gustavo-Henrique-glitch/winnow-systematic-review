@@ -1,14 +1,14 @@
 import type { Article } from './article';
 import type { SerializedTranslationModel } from './translation';
 
-export interface OpenRisResult {
+export interface OpenImportResult {
   canceled: boolean;
   filePath?: string;
   fileName?: string;
   articles?: Article[];
   error?: string;
-  /** Set when the file had content but no RIS record was recognized. */
-  warning?: string;
+  /** Set when the file had content but no record was recognized. */
+  warning?: 'noRecords';
 }
 
 export interface SaveFileResult {
@@ -19,16 +19,17 @@ export interface SaveFileResult {
 
 export interface ElectronAPI {
   platform: string;
-  openRisFile: () => Promise<OpenRisResult | null>;
+  openImportFile: () => Promise<OpenImportResult | null>;
   saveFile: (args: {
     defaultName: string;
     content: string;
     filters: { name: string; extensions: string[] }[];
   }) => Promise<SaveFileResult | null>;
   openExternal: (url: string) => Promise<boolean>;
+  translateOnline: (text: string, target: string) => Promise<string>;
   onBeforeClose?: (callback: () => void) => void;
   forceClose?: () => Promise<void>;
-  /** Fase M4 — on-disk cache for the Bergamot translation model (~17-22MB), in userData. */
+  /** On-disk cache for Bergamot translation models in userData. */
   translationModelCache?: {
     read: (key: string) => Promise<SerializedTranslationModel | null>;
     write: (key: string, data: SerializedTranslationModel) => Promise<boolean>;

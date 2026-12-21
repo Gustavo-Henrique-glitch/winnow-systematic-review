@@ -183,7 +183,7 @@ function extractDoi(fields: RisField[]): string {
   for (const url of urls) {
     const match = /(10\.\d{4,}\/[^\s]+)/.exec(url);
     if (match) {
-      return match[1];
+      return match[1].replace(/[).,;]+$/, '');
     }
   }
 
@@ -285,6 +285,12 @@ export function parseRisString(content: string): Article[] {
     }
   }
 
+  // A final record without its closing "ER" tag is still parsed instead of
+  // being silently dropped.
+  if (inRecord && recordLines.length > 0) {
+    articles.push(parseRecord(recordLines.join('\n')));
+  }
+
   return articles;
 }
 
@@ -296,22 +302,3 @@ export function parseRisBuffer(buffer: ArrayBuffer): Article[] {
   return parseRisString(content);
 }
 
-/**
- * Shared warning message shown when a file has content but no record
- * matched the RIS tag pattern — distinguishes "formato não reconhecido"
- * from a genuinely empty file, used by both the Electron main process
- * and the web dev-mode import fallback.
- */
-export const RIS_NO_RECORDS_WARNING =
-  'Arquivo lido, mas nenhum registro RIS foi reconhecido. Verifique se o arquivo está no formato .ris correto (blocos "TY ... ER").';
-
-/**
- * Returns a warning message when the decoded content is non-empty but no
- * articles were parsed from it, or null otherwise (either articles were
- * found, or the file itself was empty/whitespace-only).
- */
-export function getEmptyResultWarning(decodedContent: string, articleCount: number): string | null {
-  if (articleCount > 0) return null;
-  if (decodedContent.trim().length === 0) return null;
-  return RIS_NO_RECORDS_WARNING;
-}

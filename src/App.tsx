@@ -5,9 +5,22 @@ import ArticleList from './components/ArticleList';
 import ArticleDetail from './components/ArticleDetail';
 import ExportModal from './components/ExportModal';
 import UnsavedWorkModal from './components/UnsavedWorkModal';
+import Onboarding from './components/Onboarding';
+import SettingsModal from './components/SettingsModal';
 import { useArticleStore, selectMarkedCount } from './store/useArticleStore';
 import { FilteredArticlesProvider, useFilteredArticlesContext } from './context/FilteredArticlesContext';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
+import { useI18n, type LanguageCode } from './i18n';
+
+const ONBOARDING_KEY = 'winnow.onboarded';
+
+function hasCompletedOnboarding(): boolean {
+  try {
+    return window.localStorage.getItem(ONBOARDING_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 export default function App() {
   return (
@@ -18,20 +31,28 @@ export default function App() {
 }
 
 function AppContent() {
+  const { language, setLanguage } = useI18n();
   const hasUnsavedMarks = useArticleStore((s) => s.hasUnsavedMarks);
   const setHasUnsavedMarks = useArticleStore((s) => s.setHasUnsavedMarks);
+  const clearTranslations = useArticleStore((s) => s.clearTranslations);
   const markedCount = useArticleStore(selectMarkedCount);
   const { visibleArticles } = useFilteredArticlesContext();
 
   const [isExitConfirmOpen, setIsExitConfirmOpen] = useState(false);
   const [isExitExportModalOpen, setIsExitExportModalOpen] = useState(false);
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState(() => !hasCompletedOnboarding());
+  const [onboardingMode, setOnboardingMode] = useState<'firstRun' | 'tutorial'>('firstRun');
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
-  // Ativa atalhos de teclado globais operando na lista filtrada visível
   useKeyboardShortcuts(visibleArticles);
 
-  // Intercepta fechamento da janela (Fase 9)
+  // Cached translations belong to the previous target language.
   useEffect(() => {
-    // Electron IPC hook
+    clearTranslations();
+  }, [language, clearTranslations]);
+
+  // Intercept window close to warn about unsaved marks.
+  useEffect(() => {
     if (window.electronAPI?.onBeforeClose) {
       window.electronAPI.onBeforeClose(() => {
         if (hasUnsavedMarks && markedCount > 0) {
@@ -42,11 +63,10 @@ function AppContent() {
       });
     }
 
-    // Web browser fallback
-    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
       if (hasUnsavedMarks && markedCount > 0) {
-        e.preventDefault();
-        e.returnValue = '';
+        event.preventDefault();
+        event.returnValue = '';
       }
     };
 
@@ -57,22 +77,46 @@ function AppContent() {
   const handleExitExportSuccess = () => {
     setHasUnsavedMarks(false);
     setIsExitExportModalOpen(false);
-    // Fecha a aplicação após exportação concluída
     if (window.electronAPI?.forceClose) {
       window.electronAPI.forceClose();
     }
   };
 
+  const handleOnboardingFinish = (selectedLanguage: LanguageCode) => {
+    if (onboardingMode === 'firstRun') {
+      setLanguage(selectedLanguage);
+      try {
+        window.localStorage.setItem(ONBOARDING_KEY, '1');
+      } catch {
+        // Storage can be unavailable; onboarding simply shows again next launch.
+      }
+    }
+    setIsOnboardingOpen(false);
+    setOnboardingMode('firstRun');
+  };
+
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-white text-neutral-900 select-none">
-      <Header />
-      <div className="flex-1 flex min-h-0 overflow-hidden">
+    <div className="flex h-full w-full select-none flex-col overflow-hidden bg-canvas text-ink">
+      <Header onOpenSettings={() => setIsSettingsOpen(true)} />
+      <div className="flex min-h-0 flex-1 overflow-hidden">
         <FilterSidebar />
         <ArticleList />
         <ArticleDetail />
       </div>
 
-      {/* Modal de confirmação antes de sair (Fase 9) */}
+      {isSettingsOpen && (
+        <SettingsModal
+          onClose={() => setIsSettingsOpen(false)}
+          onShowTutorial={() => {
+            setIsSettingsOpen(false);
+            setOnboardingMode('tutorial');
+            setIsOnboardingOpen(true);
+          }}
+        />
+      )}
+
+      {isOnboardingOpen && <Onboarding mode={onboardingMode} onFinish={handleOnboardingFinish} />}
+
       <UnsavedWorkModal
         isOpen={isExitConfirmOpen}
         type="exit"
@@ -90,7 +134,6 @@ function AppContent() {
         onCancel={() => setIsExitConfirmOpen(false)}
       />
 
-      {/* Modal de exportação engatilhado pelo fluxo de saída */}
       <ExportModal
         isOpen={isExitExportModalOpen}
         onClose={() => setIsExitExportModalOpen(false)}

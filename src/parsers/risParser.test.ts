@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseRisString, decodeBuffer, getEmptyResultWarning } from './risParser';
+import { parseRisString, decodeBuffer } from './risParser';
 
 describe('RIS Parser', () => {
   it('parses a minimal record (TI + ER only)', () => {
@@ -147,19 +147,19 @@ ER  - `;
     expect(articles[0].year).toBeNull();
   });
 
-  it('extracts year from month-first free text "Jan 2024" (M3-audit)', () => {
+  it('extracts year from month-first free text "Jan 2024"', () => {
     const ris = `TY  - JOUR\nTI  - Month First\nPY  - Jan 2024\nER  - `;
     const articles = parseRisString(ris);
     expect(articles[0].year).toBe(2024);
   });
 
-  it('extracts year from "15 Jan 2024" (day-month-year free text) (M3-audit)', () => {
+  it('extracts year from "15 Jan 2024" (day-month-year free text)', () => {
     const ris = `TY  - JOUR\nTI  - Day Month Year\nPY  - 15 Jan 2024\nER  - `;
     const articles = parseRisString(ris);
     expect(articles[0].year).toBe(2024);
   });
 
-  it('still extracts year from "2024 Jan 15" (year-first free text) (M3-audit)', () => {
+  it('still extracts year from "2024 Jan 15" (year-first free text)', () => {
     const ris = `TY  - JOUR\nTI  - Year Month Day\nPY  - 2024 Jan 15\nER  - `;
     const articles = parseRisString(ris);
     expect(articles[0].year).toBe(2024);
@@ -476,23 +476,6 @@ describe('Tag separator variants (A1)', () => {
   });
 });
 
-describe('getEmptyResultWarning (M8)', () => {
-  it('returns null when articles were found', () => {
-    expect(getEmptyResultWarning('TY  - JOUR\nTI  - X\nER  - ', 1)).toBeNull();
-  });
-
-  it('returns null when the file is genuinely empty', () => {
-    expect(getEmptyResultWarning('', 0)).toBeNull();
-    expect(getEmptyResultWarning('   \n  \n', 0)).toBeNull();
-  });
-
-  it('returns a warning when content exists but no record was recognized', () => {
-    const warning = getEmptyResultWarning('this is not a RIS file at all', 0);
-    expect(warning).not.toBeNull();
-    expect(warning).toContain('nenhum registro RIS');
-  });
-});
-
 describe('Encoding detection', () => {
   it('decodes UTF-8 with BOM', () => {
     const bom = new Uint8Array([0xef, 0xbb, 0xbf]);
@@ -547,5 +530,22 @@ describe('Encoding detection', () => {
     const articles = parseRisString(decoded);
     expect(articles).toHaveLength(1);
     expect(articles[0].title).toBe('UTF16BE');
+  });
+});
+
+describe('Record boundaries and DOI cleanup', () => {
+  it('parses a final record that has no closing ER tag', () => {
+    const ris = `TY  - JOUR\nTI  - Complete record\nER  - \n\nTY  - JOUR\nTI  - Truncated record\nPY  - 2024`;
+    const articles = parseRisString(ris);
+    expect(articles).toHaveLength(2);
+    expect(articles[0].title).toBe('Complete record');
+    expect(articles[1].title).toBe('Truncated record');
+    expect(articles[1].year).toBe(2024);
+  });
+
+  it('strips trailing punctuation from a DOI extracted from UR', () => {
+    const ris = `TY  - JOUR\nTI  - DOI cleanup\nUR  - https://doi.org/10.1016/j.schres.2024.03.001).\nER  - `;
+    const articles = parseRisString(ris);
+    expect(articles[0].doi).toBe('10.1016/j.schres.2024.03.001');
   });
 });

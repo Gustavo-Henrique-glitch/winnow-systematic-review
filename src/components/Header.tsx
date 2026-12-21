@@ -1,130 +1,56 @@
-import { useState, useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Upload, Download, Eraser } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Upload, Download, Eraser, Settings, FileText } from 'lucide-react';
 import { useArticleStore, selectMarkedCount } from '../store/useArticleStore';
 import { useFilteredArticlesContext } from '../context/FilteredArticlesContext';
+import { useI18n } from '../i18n';
+import { useToast } from '../context/ToastContext';
+import { useImportFile } from '../hooks/useImportFile';
+import Logo from './Logo';
 import ExportModal from './ExportModal';
 import UnsavedWorkModal from './UnsavedWorkModal';
 
-export default function Header() {
-  const { t } = useTranslation();
+interface HeaderProps {
+  onOpenSettings: () => void;
+}
+
+export default function Header({ onOpenSettings }: HeaderProps) {
+  const { t } = useI18n();
+  const { showToast } = useToast();
+  const triggerImport = useImportFile();
   const articles = useArticleStore((s) => s.articles);
-  const marks = useArticleStore((s) => s.marks);
   const hasUnsavedMarks = useArticleStore((s) => s.hasUnsavedMarks);
   const setHasUnsavedMarks = useArticleStore((s) => s.setHasUnsavedMarks);
-  const setArticles = useArticleStore((s) => s.setArticles);
   const sourceFileName = useArticleStore((s) => s.sourceFileName);
   const clearAll = useArticleStore((s) => s.clearAll);
   const markedCount = useArticleStore(selectMarkedCount);
   const { visibleArticles } = useFilteredArticlesContext();
 
-  const [toast, setToast] = useState<string | null>(null);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isImportConfirmOpen, setIsImportConfirmOpen] = useState(false);
   const [isNewSessionConfirmOpen, setIsNewSessionConfirmOpen] = useState(false);
   const [isNewSessionExportModalOpen, setIsNewSessionExportModalOpen] = useState(false);
 
-  const showToast = (message: string) => {
-    setToast(message);
-    setTimeout(() => {
-      setToast(null);
-    }, 4000);
-  };
-
-  const executeImport = async () => {
-    if (window.electronAPI?.openRisFile) {
-      try {
-        const res = await window.electronAPI.openRisFile();
-        if (res && !res.canceled) {
-          if (res.error) {
-            showToast(t('header.toastImportErrorPrefix', { message: res.error }));
-          } else if (res.articles && res.fileName) {
-            setArticles(res.articles, res.fileName);
-            if (res.articles.length === 0 && res.warning) {
-              showToast(res.warning);
-            } else {
-              showToast(t('header.toastImportedCount', { count: res.articles.length }));
-            }
-          }
-        }
-      } catch {
-        showToast(t('header.toastImportGenericError'));
-      }
-    } else {
-      // Fallback para desenvolvimento web local
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = '.ris,.txt';
-      input.onchange = async (e) => {
-        const file = (e.target as HTMLInputElement).files?.[0];
-        if (file) {
-          const buffer = await file.arrayBuffer();
-          const { decodeBuffer, parseRisString, getEmptyResultWarning } = await import(
-            '../parsers/risParser'
-          );
-          const decoded = decodeBuffer(buffer);
-          const parsed = parseRisString(decoded);
-          setArticles(parsed, file.name);
-          const warning = getEmptyResultWarning(decoded, parsed.length);
-          if (warning) {
-            showToast(warning);
-          } else {
-            showToast(t('header.toastImportedCount', { count: parsed.length }));
-          }
-        }
-      };
-      input.click();
-    }
-  };
-
-  // Contadores em tempo real (Fase 7)
-  const { total, included, excluded, maybe, unmarked, visible, noYear } = useMemo(() => {
-    const totalCount = articles.length;
-    let inc = 0;
-    let exc = 0;
-    let may = 0;
-    let withoutYear = 0;
-
-    for (const a of articles) {
-      const status = marks[a.id];
-      if (status === 'include') inc++;
-      else if (status === 'exclude') exc++;
-      else if (status === 'maybe') may++;
-
-      if (a.year === null) withoutYear++;
-    }
-
-    const un = totalCount - (inc + exc + may);
-    const vis = visibleArticles.length;
-
+  const { total, visible, noYear } = useMemo(() => {
     return {
-      total: totalCount,
-      included: inc,
-      excluded: exc,
-      maybe: may,
-      unmarked: un,
-      visible: vis,
-      noYear: withoutYear,
+      total: articles.length,
+      visible: visibleArticles.length,
+      noYear: articles.filter((article) => article.year === null).length,
     };
-  }, [articles, marks, visibleArticles]);
+  }, [articles, visibleArticles]);
 
-  // Verificação de trabalho não salvo antes de importar (Fase 9)
   const handleImportClick = () => {
     if (hasUnsavedMarks && markedCount > 0) {
       setIsImportConfirmOpen(true);
     } else {
-      executeImport();
+      void triggerImport();
     }
   };
 
-  const handleExportSuccess = (msg: string) => {
+  const handleExportSuccess = (message: string) => {
     setHasUnsavedMarks(false);
-    showToast(msg);
+    showToast(message);
   };
 
-  // Fase M5 — "Nova sessão": sempre pede confirmação, pois clearAll()
-  // descarta não só as marcações mas também os artigos importados e os
-  // filtros ativos (volta a sessão ao estado inicial do app).
   const handleNewSessionClick = () => {
     if (articles.length === 0) return;
     setIsNewSessionConfirmOpen(true);
@@ -133,116 +59,97 @@ export default function Header() {
   const handleNewSessionProceed = () => {
     setIsNewSessionConfirmOpen(false);
     clearAll();
-    showToast(t('header.toastNewSessionStarted'));
+    showToast(t('header.sessionStarted'));
   };
 
-  const handleNewSessionExportSuccess = (msg: string) => {
+  const handleNewSessionExportSuccess = (message: string) => {
     setIsNewSessionExportModalOpen(false);
     clearAll();
-    showToast(msg);
+    showToast(message);
   };
 
   return (
     <>
-      <header className="h-[56px] px-4 flex items-center justify-between border-b border-[#E5E5E5] bg-[#FAFAFA] shrink-0 select-none">
-        <div className="flex items-center gap-4">
-          <h1 className="font-semibold text-[#171717] text-[14px] tracking-tight">
+      <header className="flex h-[60px] shrink-0 select-none items-center justify-between gap-4 border-b border-line bg-surface px-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <Logo className="h-8 w-8 shrink-0" />
+          <h1 className="font-serif text-[21px] font-semibold leading-none tracking-tight">
             {t('app.name')}
           </h1>
           {sourceFileName && (
             <span
-              className="text-[12px] text-[#525252] font-mono truncate max-w-[180px] bg-white px-2 py-0.5 rounded-[4px] border border-[#E5E5E5]"
+              className="hidden min-w-0 items-center gap-1.5 rounded-lg border border-line bg-paper px-2.5 py-1 text-[12px] text-muted md:inline-flex"
               title={sourceFileName}
             >
-              {sourceFileName}
+              <FileText className="h-3.5 w-3.5 shrink-0" />
+              <span className="max-w-[180px] truncate">{sourceFileName}</span>
             </span>
           )}
         </div>
 
-        {/* Contadores em tempo real (Fase 7) */}
-        <div className="flex items-center text-[12px] text-[#525252] gap-1.5 font-normal">
-          <span>{t('header.counters.total')}: <strong className="font-medium text-[#171717]">{total}</strong></span>
-          <span className="text-[#A3A3A3]">·</span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#16A34A]" />
-            {t('header.counters.included')}: <strong className="font-medium text-[#171717]">{included}</strong>
-          </span>
-          <span className="text-[#A3A3A3]">·</span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#DC2626]" />
-            {t('header.counters.excluded')}: <strong className="font-medium text-[#171717]">{excluded}</strong>
-          </span>
-          <span className="text-[#A3A3A3]">·</span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#CA8A04]" />
-            {t('header.counters.maybe')}: <strong className="font-medium text-[#171717]">{maybe}</strong>
-          </span>
-          <span className="text-[#A3A3A3]">·</span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#D4D4D4]" />
-            {t('header.counters.unmarked')}: <strong className="font-medium text-[#171717]">{unmarked}</strong>
-          </span>
-          <span className="text-[#A3A3A3]">·</span>
-          <span>{t('header.counters.visible')}: <strong className="font-medium text-[#171717]">{visible}</strong></span>
+        <div className="hidden items-center gap-4 text-[12.5px] text-muted lg:flex">
+          <span className="text-ink-soft">{t('header.total', { count: total })}</span>
+          <span className="text-line-strong">/</span>
+          <span className="font-medium text-ink">{t('header.visible', { count: visible })}</span>
           {noYear > 0 && (
             <>
-              <span className="text-[#A3A3A3]">·</span>
-              <span
-                className="text-[#A3A3A3]"
-                title="Artigos cujo ano de publicação não pôde ser identificado no .ris — eles não são afetados pelo filtro de Ano de Publicação"
-              >
-                {t('header.counters.noYearDetected', { count: noYear })}
+              <span className="text-line-strong">/</span>
+              <span title={t('header.noYearTooltip')} className="cursor-help underline decoration-dotted underline-offset-4">
+                {t('header.noYear', { count: noYear })}
               </span>
             </>
           )}
         </div>
 
-        <div className="flex items-center gap-2.5">
-          {toast && (
-            <div className="text-[12px] bg-[#171717] text-white px-3 py-1.5 rounded-[6px] shadow-sm">
-              {toast}
-            </div>
-          )}
-
+        <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={handleImportClick}
-            className="h-[36px] px-3.5 text-[13px] font-medium border border-[#E5E5E5] rounded-[6px] bg-transparent hover:bg-[#F5F5F5] text-[#171717] transition-colors duration-150 flex items-center gap-2 cursor-pointer"
+            className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-3 text-[13px] font-medium text-ink transition-colors hover:bg-paper"
           >
-            <Upload className="w-4 h-4 text-inherit" />
+            <Upload className="h-4 w-4" />
             <span>{t('header.import')}</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setIsExportModalOpen(true)}
             disabled={markedCount === 0}
-            className="h-[36px] px-3.5 text-[13px] font-medium rounded-[6px] bg-[#171717] text-white hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150 flex items-center gap-2 cursor-pointer"
-            title={markedCount === 0 ? t('header.exportDisabledTitle') : t('header.exportEnabledTitle')}
+            title={markedCount === 0 ? t('header.nothingMarked') : t('header.exportTooltip')}
+            className="flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-accent px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Download className="w-4 h-4 text-inherit" />
+            <Download className="h-4 w-4" />
             <span>{t('header.export')}</span>
           </button>
 
           <button
+            type="button"
             onClick={handleNewSessionClick}
             disabled={articles.length === 0}
-            aria-label="Começar nova sessão, apagando artigos importados, marcações e filtros"
-            className="h-[36px] px-3.5 text-[13px] font-medium border border-[#E5E5E5] rounded-[6px] bg-transparent hover:bg-[#F5F5F5] text-[#171717] disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150 flex items-center gap-2 cursor-pointer"
-            title={articles.length === 0 ? t('header.newSessionDisabledTitle') : t('header.newSessionEnabledTitle')}
+            className="hidden h-9 cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-3 text-[13px] font-medium text-ink transition-colors hover:bg-paper disabled:cursor-not-allowed disabled:opacity-40 xl:flex"
           >
-            <Eraser className="w-4 h-4 text-inherit" />
+            <Eraser className="h-4 w-4" />
             <span>{t('header.newSession')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenSettings}
+            aria-label={t('header.settings')}
+            title={t('header.settings')}
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-ink-soft transition-colors hover:bg-paper hover:text-ink"
+          >
+            <Settings className="h-4 w-4" />
           </button>
         </div>
       </header>
 
-      {/* Modal de Exportação */}
       <ExportModal
         isOpen={isExportModalOpen}
         onClose={() => setIsExportModalOpen(false)}
         onSuccess={handleExportSuccess}
       />
 
-      {/* Modal de Proteção antes de Importar (Fase 9) */}
       <UnsavedWorkModal
         isOpen={isImportConfirmOpen}
         type="import"
@@ -253,12 +160,11 @@ export default function Header() {
         }}
         onProceedWithoutExport={() => {
           setIsImportConfirmOpen(false);
-          executeImport();
+          void triggerImport();
         }}
         onCancel={() => setIsImportConfirmOpen(false)}
       />
 
-      {/* Modal de Confirmação de Nova Sessão (Fase M5) */}
       <UnsavedWorkModal
         isOpen={isNewSessionConfirmOpen}
         type="newSession"
@@ -271,7 +177,6 @@ export default function Header() {
         onCancel={() => setIsNewSessionConfirmOpen(false)}
       />
 
-      {/* Modal de Exportação engatilhado pelo fluxo de Nova Sessão */}
       <ExportModal
         isOpen={isNewSessionExportModalOpen}
         onClose={() => setIsNewSessionExportModalOpen(false)}

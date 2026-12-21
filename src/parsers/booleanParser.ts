@@ -21,6 +21,7 @@ export type BooleanNode =
 
 export interface ParseResult {
   isValid: boolean;
+  /** Translation key describing the error (see the `error.*` entries in en.json). */
   error?: string;
   ast?: BooleanNode | null;
 }
@@ -80,7 +81,7 @@ export function tokenizeQuery(query: string): { tokens: BooleanToken[]; error?: 
         i++;
       }
       if (!closed) {
-        return { tokens: [], error: 'Aspas não fechadas na expressão' };
+        return { tokens: [], error: 'error.unclosedQuote' };
       }
       const trimmed = phrase.trim();
       if (trimmed) {
@@ -130,17 +131,17 @@ export function parseTokensToAst(tokens: BooleanToken[]): { ast: BooleanNode | n
 
   const applyOperator = (): string | undefined => {
     const op = operatorStack.pop();
-    if (!op) return 'Operador inesperado';
+    if (!op) return 'error.unexpectedOperator';
 
     if (op.type === 'NOT') {
       if (outputStack.length < 1) {
-        return 'Operador NOT precisa de um operando';
+        return 'error.notNeedsOperand';
       }
       const child = outputStack.pop()!;
       outputStack.push({ type: 'NOT', child });
     } else if (op.type === 'AND' || op.type === 'OR') {
       if (outputStack.length < 2) {
-        return `Operador ${op.type} precisa de dois operandos`;
+        return op.type === 'AND' ? 'error.andNeedsTwo' : 'error.orNeedsTwo';
       }
       const right = outputStack.pop()!;
       const left = outputStack.pop()!;
@@ -159,7 +160,7 @@ export function parseTokensToAst(tokens: BooleanToken[]): { ast: BooleanNode | n
       (prev.type === 'TERM' || prev.type === 'RPAREN') &&
       (curr.type === 'TERM' || curr.type === 'LPAREN' || curr.type === 'NOT')
     ) {
-      return { ast: null, error: 'Operador ausente entre termos (use AND ou OR explicitamente)' };
+      return { ast: null, error: 'error.missingOperator' };
     }
   }
 
@@ -194,7 +195,7 @@ export function parseTokensToAst(tokens: BooleanToken[]): { ast: BooleanNode | n
         if (err) return { ast: null, error: err };
       }
       if (!foundMatchingLparen) {
-        return { ast: null, error: 'Parêntese de fechamento ")" sem par correspondente' };
+        return { ast: null, error: 'error.unmatchedClosingParen' };
       }
     }
   }
@@ -202,14 +203,14 @@ export function parseTokensToAst(tokens: BooleanToken[]): { ast: BooleanNode | n
   while (operatorStack.length > 0) {
     const top = operatorStack[operatorStack.length - 1];
     if (top.type === 'LPAREN') {
-      return { ast: null, error: 'Parêntese de abertura "(" não fechado' };
+      return { ast: null, error: 'error.unclosedParen' };
     }
     const err = applyOperator();
     if (err) return { ast: null, error: err };
   }
 
   if (outputStack.length !== 1) {
-    return { ast: null, error: 'Expressão booleana malformada' };
+    return { ast: null, error: 'error.malformed' };
   }
 
   return { ast: outputStack[0] };

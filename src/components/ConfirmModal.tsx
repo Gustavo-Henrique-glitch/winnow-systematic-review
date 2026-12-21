@@ -1,3 +1,6 @@
+import Modal from './Modal';
+import { useI18n } from '../i18n';
+
 interface ConfirmModalProps {
   isOpen: boolean;
   title: string;
@@ -10,11 +13,8 @@ interface ConfirmModalProps {
 }
 
 /**
- * Generic two-button confirmation dialog. Used by the Fase M2 bulk
- * mark actions ("Incluir visíveis", "Desmarcar TODOS", etc.) — unlike
- * UnsavedWorkModal, which always offers an export escape hatch, these
- * actions only need a plain "are you sure?" since they're reversible
- * with Ctrl+Z within the session.
+ * Generic two-button confirmation dialog for reversible actions such as
+ * bulk mark actions (reversible with Ctrl+Z within the session).
  */
 export default function ConfirmModal({
   isOpen,
@@ -25,34 +25,37 @@ export default function ConfirmModal({
   onConfirm,
   onCancel,
 }: ConfirmModalProps) {
+  const { t } = useI18n();
   if (!isOpen) return null;
 
   const confirmClasses =
     variant === 'danger'
-      ? 'bg-white border border-[#DC2626] text-[#DC2626] hover:bg-red-50'
-      : 'bg-[#171717] text-white hover:bg-neutral-800';
+      ? 'border border-exclude text-exclude hover:bg-exclude/5'
+      : 'bg-accent text-white hover:bg-accent-strong';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[1px] select-none">
-      <div className="w-[420px] bg-white rounded-[6px] shadow-lg border border-[#E5E5E5] p-6 flex flex-col gap-4">
-        <h3 className="text-base font-semibold text-[#171717]">{title}</h3>
-        <p className="text-sm text-[#525252] leading-relaxed">{message}</p>
+    <Modal onClose={onCancel} labelledBy="confirm-title" widthClassName="max-w-[440px]">
+      <h3 id="confirm-title" className="font-serif text-[22px] font-medium leading-snug">
+        {title}
+      </h3>
+      <p className="mt-2 text-[13.5px] leading-relaxed text-ink-soft">{message}</p>
 
-        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E5E5E5]">
-          <button
-            onClick={onCancel}
-            className="px-3.5 py-2 text-xs font-medium border border-[#E5E5E5] rounded-[6px] text-[#171717] hover:bg-neutral-100 transition-colors cursor-pointer"
-          >
-            Cancelar
-          </button>
-          <button
-            onClick={onConfirm}
-            className={`px-4 py-2 text-xs font-medium rounded-[6px] transition-colors cursor-pointer ${confirmClasses}`}
-          >
-            {confirmLabel}
-          </button>
-        </div>
+      <div className="mt-6 flex items-center justify-end gap-2.5 border-t border-line pt-4">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="h-10 cursor-pointer rounded-lg border border-line px-4 text-[13px] font-medium text-ink transition-colors hover:bg-paper"
+        >
+          {t('common.cancel')}
+        </button>
+        <button
+          type="button"
+          onClick={onConfirm}
+          className={`h-10 cursor-pointer rounded-lg px-4 text-[13px] font-medium transition-colors ${confirmClasses}`}
+        >
+          {confirmLabel}
+        </button>
       </div>
-    </div>
+    </Modal>
   );
 }

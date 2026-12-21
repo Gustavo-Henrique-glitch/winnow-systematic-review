@@ -1,35 +1,33 @@
 import { franc } from 'franc-min';
 import type { Article } from '../types/article';
+import { LANGUAGES } from '../i18n/languages';
 
-/** Simplified language bucket shown in the UI (dropdown: Todos/Inglês/Português/Outro). */
-export type DetectedLanguage = 'en' | 'pt' | 'other';
-
-function mapFrancCode(code: string): DetectedLanguage {
-  if (code === 'eng') return 'en';
-  if (code === 'por') return 'pt';
-  // Includes 'und' (undetermined — text too short/ambiguous for franc
-  // to classify) as well as every other detected language.
-  return 'other';
+const FRANC_TO_CODE = new Map<string, string>();
+for (const language of LANGUAGES) {
+  for (const francCode of language.franc) {
+    FRANC_TO_CODE.set(francCode, language.code);
+  }
 }
 
 /**
- * franc's trigram analysis is meaningfully more expensive per call than
- * the other heuristic filters (keyword/regex matching), and Article
- * objects stay referentially stable for the lifetime of an imported
- * session (setArticles only ever replaces the whole array on a new
- * import), so this caches the result per article instead of
- * re-running franc on every filter/render pass.
+ * franc's trigram analysis is more expensive than the other heuristic
+ * filters, and Article objects stay referentially stable for the lifetime
+ * of an imported session, so results are cached per article object.
  */
-const languageCache = new WeakMap<Article, DetectedLanguage>();
+const languageCache = new WeakMap<object, string | null>();
 
-/** Detects the language bucket of an article's title+abstract text. */
-export function detectArticleLanguage(article: Article): DetectedLanguage {
+/**
+ * Detects the language of an article's title + abstract as an ISO 639-1
+ * code from the supported catalog, or null when the text is too short or
+ * ambiguous to classify.
+ */
+export function detectLanguageCode(article: Pick<Article, 'title' | 'abstract'>): string | null {
   const cached = languageCache.get(article);
-  if (cached) return cached;
+  if (cached !== undefined) return cached;
 
   const text = `${article.title} ${article.abstract}`.trim();
-  const code = text.length > 0 ? franc(text) : 'und';
-  const result = mapFrancCode(code);
+  const francCode = text.length > 0 ? franc(text) : 'und';
+  const result = FRANC_TO_CODE.get(francCode) ?? null;
 
   languageCache.set(article, result);
   return result;

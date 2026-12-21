@@ -1,12 +1,9 @@
 /**
  * Heuristic extraction of a sample size ("N") from free-text abstract
- * prose. Tried in order against the raw (non-normalized) text so case
- * variants like "N=" vs "n =" both match; the first pattern that hits
- * wins — abstracts mentioning multiple sub-study sizes (e.g. "Study 1
- * had 120 participants, Study 2 had 85") only ever report the first
- * one found, which is an accepted limitation of a filter that's
- * explicitly meant to be permissive (see extractParticipantCount's
- * null case) rather than a precise data-extraction tool.
+ * prose. Tried in order against the raw text so case variants like "N="
+ * and "n =" both match; the first pattern that hits wins. Abstracts that
+ * mention several sub-study sizes only report the first one found, which
+ * keeps the filter permissive rather than a precise extraction tool.
  */
 const PARTICIPANT_COUNT_PATTERNS: RegExp[] = [
   /\bn\s*=\s*(\d{1,6})\b/i,
@@ -17,10 +14,9 @@ const PARTICIPANT_COUNT_PATTERNS: RegExp[] = [
 ];
 
 /**
- * Extracts a sample size from abstract text, or returns null if none
- * of the known patterns match. A null result means "undetectable",
- * not "zero" — callers should treat it as "this article can't be
- * filtered by N and should not be excluded for lack of data".
+ * Extracts a sample size from abstract text, or returns null if none of
+ * the known patterns match. A null result means "undetectable", not
+ * "zero" — callers treat it as "this article can't be filtered by N".
  */
 export function extractParticipantCount(text: string): number | null {
   for (const pattern of PARTICIPANT_COUNT_PATTERNS) {

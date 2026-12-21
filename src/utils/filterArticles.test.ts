@@ -76,7 +76,7 @@ describe('filterArticles', () => {
     expect(res.map((a) => a.id)).toEqual(['1', '2', '3', '4']);
   });
 
-  describe('6a. Filtro por ano', () => {
+  describe('year filter', () => {
     it('filters by yearFrom', () => {
       const filters = { ...baseFilters, yearFrom: 2020 };
       const res = filterArticles(dummyArticles, filters, null, noMarks);
@@ -96,7 +96,7 @@ describe('filterArticles', () => {
     });
   });
 
-  describe('6b. Filtro de exclusão', () => {
+  describe('exclude terms filter', () => {
     it('excludes articles containing negative tag in title or abstract (case/accent insensitive)', () => {
       const filters = { ...baseFilters, excludeTerms: ['RATOS'] };
       const res = filterArticles(dummyArticles, filters, null, noMarks);
@@ -110,7 +110,7 @@ describe('filterArticles', () => {
     });
   });
 
-  describe('6c. Busca booleana', () => {
+  describe('boolean search', () => {
     it('filters by boolean AST with all scope', () => {
       const { ast } = parseBooleanQuery('relapse AND sensing');
       const filters = { ...baseFilters, scope: 'all' as const };
@@ -133,7 +133,7 @@ describe('filterArticles', () => {
     });
   });
 
-  describe('Fase M3a — filtro por tipo de estudo', () => {
+  describe('study type filter', () => {
     it('shows only articles matching a selected study type', () => {
       const filters = { ...baseFilters, studyTypes: ['systematic_review' as const] };
       const res = filterArticles(dummyArticles, filters, null, noMarks);
@@ -146,7 +146,7 @@ describe('filterArticles', () => {
     });
   });
 
-  describe('Fase M3b — filtro por N de participantes', () => {
+  describe('participant count filter', () => {
     it('filters by participantsMin, keeping articles with no detectable N', () => {
       // #1 has n=150, #2 has "40 ... patients", #3/#4 have no N at all (always pass)
       const filters = { ...baseFilters, participantsMin: 100 };
@@ -161,7 +161,7 @@ describe('filterArticles', () => {
     });
   });
 
-  describe('Fase M3c — filtro por termos obrigatórios (whitelist)', () => {
+  describe('required terms filter (whitelist)', () => {
     it('keeps only articles containing at least one required term in the chosen field', () => {
       const filters = { ...baseFilters, requiredTerms: ['bipolar'], requiredTermsField: 'title' as const };
       const res = filterArticles(dummyArticles, filters, null, noMarks);
@@ -179,8 +179,8 @@ describe('filterArticles', () => {
     });
   });
 
-  describe('Fase M3d — filtro por status de marcação', () => {
-    it('hides excluded articles when "Excluídos" is unchecked', () => {
+  describe('mark status filter', () => {
+    it('hides excluded articles when "Excluded" is unchecked', () => {
       const marks: Record<string, ArticleStatus> = { '2': 'exclude' };
       const filters: Filters = {
         ...baseFilters,
@@ -190,7 +190,7 @@ describe('filterArticles', () => {
       expect(res.map((a) => a.id)).toEqual(['1', '3', '4']);
     });
 
-    it('shows only unmarked articles when only "Não marcados" is checked', () => {
+    it('shows only unmarked articles when only "Unmarked" is checked', () => {
       const marks: Record<string, ArticleStatus> = { '1': 'include', '2': 'exclude' };
       const filters: Filters = {
         ...baseFilters,
@@ -201,7 +201,7 @@ describe('filterArticles', () => {
     });
   });
 
-  describe('Fase M3e — filtro por idioma', () => {
+  describe('language filter', () => {
     it('keeps only Portuguese-detected abstracts when language is "pt"', () => {
       const filters: Filters = { ...baseFilters, language: 'pt' };
       const res = filterArticles(dummyArticles, filters, null, noMarks);
@@ -214,7 +214,7 @@ describe('filterArticles', () => {
     });
   });
 
-  describe('Fase M3f — ordenação', () => {
+  describe('sorting', () => {
     it('sorts by title A-Z', () => {
       // Titles start with distinct first letters (Análise/Machine/Systematic/
       // Wearable) specifically so the expected order doesn't depend on
@@ -250,7 +250,7 @@ describe('filterArticles', () => {
     });
   });
 
-  describe('6e. Combinação de filtros', () => {
+  describe('combined filters', () => {
     it('combines year, exclude terms, and boolean query with AND semantics', () => {
       const { ast } = parseBooleanQuery('sensing');
       const filters: Filters = {

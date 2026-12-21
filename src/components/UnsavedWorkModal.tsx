@@ -1,3 +1,6 @@
+import Modal from './Modal';
+import { useI18n, type MessageKey } from '../i18n';
+
 interface UnsavedWorkModalProps {
   isOpen: boolean;
   type: 'exit' | 'import' | 'newSession';
@@ -9,24 +12,22 @@ interface UnsavedWorkModalProps {
 
 const COPY: Record<
   UnsavedWorkModalProps['type'],
-  { title: string; body: (markedCount: number) => string; proceedLabel: string }
+  { titleKey: MessageKey; bodyKey: MessageKey; proceedKey: MessageKey }
 > = {
   exit: {
-    title: 'Deseja exportar antes de sair?',
-    body: (markedCount) =>
-      `Você tem ${markedCount} artigos marcados que não foram exportados. Deseja exportar antes de sair?`,
-    proceedLabel: 'Sair sem exportar',
+    titleKey: 'unsaved.exitTitle',
+    bodyKey: 'unsaved.exitBody',
+    proceedKey: 'unsaved.proceedExit',
   },
   import: {
-    title: 'Aviso: Marcações existentes',
-    body: () => 'Importar vai apagar as marcações atuais. Deseja exportar primeiro?',
-    proceedLabel: 'Substituir sem exportar',
+    titleKey: 'unsaved.importTitle',
+    bodyKey: 'unsaved.importBody',
+    proceedKey: 'unsaved.proceedImport',
   },
   newSession: {
-    title: 'Começar nova sessão?',
-    body: (markedCount) =>
-      `Isso vai apagar os ${markedCount} artigos marcados, os artigos importados e os filtros atuais — a sessão volta ao estado inicial. Deseja exportar antes?`,
-    proceedLabel: 'Apagar sem exportar',
+    titleKey: 'unsaved.newSessionTitle',
+    bodyKey: 'unsaved.newSessionBody',
+    proceedKey: 'unsaved.proceedNewSession',
   },
 };
 
@@ -38,40 +39,43 @@ export default function UnsavedWorkModal({
   onProceedWithoutExport,
   onCancel,
 }: UnsavedWorkModalProps) {
+  const { t } = useI18n();
   if (!isOpen) return null;
 
   const copy = COPY[type];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[1px] select-none">
-      <div className="w-[440px] bg-white rounded-[6px] shadow-lg border border-[#E5E5E5] p-6 flex flex-col gap-4">
-        <h3 className="text-base font-semibold text-[#171717]">{copy.title}</h3>
+    <Modal onClose={onCancel} labelledBy="unsaved-title" widthClassName="max-w-[460px]">
+      <h3 id="unsaved-title" className="font-serif text-[22px] font-medium leading-snug">
+        {t(copy.titleKey)}
+      </h3>
+      <p className="mt-2 text-[13.5px] leading-relaxed text-ink-soft">
+        {t(copy.bodyKey, { count: markedCount })}
+      </p>
 
-        <p className="text-sm text-[#525252] leading-relaxed">{copy.body(markedCount)}</p>
-
-        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E5E5E5]">
-          <button
-            onClick={onCancel}
-            className="px-3.5 py-2 text-xs font-medium border border-[#E5E5E5] rounded-[6px] text-[#171717] hover:bg-neutral-100 transition-colors cursor-pointer"
-          >
-            Cancelar
-          </button>
-
-          <button
-            onClick={onProceedWithoutExport}
-            className="px-3.5 py-2 text-xs font-medium border border-[#DC2626] text-[#DC2626] hover:bg-red-50 rounded-[6px] transition-colors cursor-pointer"
-          >
-            {copy.proceedLabel}
-          </button>
-
-          <button
-            onClick={onExport}
-            className="px-4 py-2 text-xs font-medium rounded-[6px] bg-[#171717] text-white hover:bg-neutral-800 transition-colors cursor-pointer"
-          >
-            Exportar
-          </button>
-        </div>
+      <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5 border-t border-line pt-4">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="h-10 cursor-pointer rounded-lg border border-line px-4 text-[13px] font-medium text-ink transition-colors hover:bg-paper"
+        >
+          {t('common.cancel')}
+        </button>
+        <button
+          type="button"
+          onClick={onProceedWithoutExport}
+          className="h-10 cursor-pointer rounded-lg border border-exclude px-4 text-[13px] font-medium text-exclude transition-colors hover:bg-exclude/5"
+        >
+          {t(copy.proceedKey)}
+        </button>
+        <button
+          type="button"
+          onClick={onExport}
+          className="h-10 cursor-pointer rounded-lg bg-accent px-4 text-[13px] font-medium text-white transition-colors hover:bg-accent-strong"
+        >
+          {t('unsaved.exportFirst')}
+        </button>
       </div>
-    </div>
+    </Modal>
   );
 }

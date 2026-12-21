@@ -28,7 +28,7 @@ npm-debug.log*
 .env.local
 .env.*.local
 
-# Offline translation model cache (Fase M4) — in normal operation this
+# Offline translation model cache — in normal operation this
 # lives outside the repo entirely, in Electron's userData directory
 # (app.getPath('userData')), never under the project folder. This entry
 # is defensive, in case a local/manual test run ever points the cache at

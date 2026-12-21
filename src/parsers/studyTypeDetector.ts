@@ -16,13 +16,14 @@ export type StudyType =
   | 'study_protocol'
   | 'clinical_trial';
 
-export const STUDY_TYPE_LABELS: Record<StudyType, string> = {
-  systematic_review: 'Revisão sistemática',
-  narrative_review: 'Revisão narrativa',
-  primary_empirical: 'Estudo empírico primário',
-  study_protocol: 'Protocolo de estudo',
-  clinical_trial: 'Ensaio clínico',
-};
+/** Ordered list of study types, mirroring the `studyType.*` interface labels. */
+export const STUDY_TYPES: StudyType[] = [
+  'systematic_review',
+  'narrative_review',
+  'primary_empirical',
+  'study_protocol',
+  'clinical_trial',
+];
 
 const SYSTEMATIC_REVIEW_TERMS = ['systematic review', 'prisma', 'meta-analysis', 'meta analysis', 'scoping review'];
 const NARRATIVE_REVIEW_TERMS = ['narrative review', 'overview'];

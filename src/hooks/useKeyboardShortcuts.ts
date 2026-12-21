@@ -17,7 +17,7 @@ export function useKeyboardShortcuts(visibleArticles: Article[]) {
           active.tagName === 'TEXTAREA' ||
           (active as HTMLElement).isContentEditable);
 
-      // Ctrl+Z / Cmd+Z para desfazer
+      // Ctrl+Z / Cmd+Z to undo
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
         if (!isInput) {
           e.preventDefault();
@@ -26,7 +26,7 @@ export function useKeyboardShortcuts(visibleArticles: Article[]) {
         return;
       }
 
-      // Se o foco estiver em campo de entrada, não processa atalhos de marcação/navegação
+      // Ignore mark/navigation shortcuts while focus is in an input field
       if (isInput) return;
 
       if (!selectedId) return;

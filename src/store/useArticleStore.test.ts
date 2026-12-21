@@ -170,7 +170,7 @@ describe('useArticleStore', () => {
     expect(state.translationCache).toEqual({});
   });
 
-  it('setTranslation caches title/abstract translations per article independently (M4)', () => {
+  it('setTranslation caches title/abstract translations per article independently', () => {
     useArticleStore.getState().setArticles(articleList, 'test.ris');
 
     useArticleStore.getState().setTranslation('art-1', 'abstract', 'resumo traduzido');
@@ -186,7 +186,7 @@ describe('useArticleStore', () => {
     expect(state.translationCache['art-3']).toBeUndefined();
   });
 
-  it('setTranslation cache is cleared when a new file is imported (M4)', () => {
+  it('setTranslation cache is cleared when a new file is imported', () => {
     useArticleStore.getState().setArticles(articleList, 'test.ris');
     useArticleStore.getState().setTranslation('art-1', 'abstract', 'resumo traduzido');
     expect(useArticleStore.getState().translationCache['art-1']).toBeDefined();
@@ -195,7 +195,7 @@ describe('useArticleStore', () => {
     expect(useArticleStore.getState().translationCache).toEqual({});
   });
 
-  it('markArticlesBulk marks many articles as one undoable step (M2)', () => {
+  it('markArticlesBulk marks many articles as one undoable step', () => {
     useArticleStore.getState().setArticles(articleList, 'test.ris');
 
     useArticleStore.getState().markArticlesBulk(['art-1', 'art-2', 'art-3'], 'include');
@@ -214,7 +214,7 @@ describe('useArticleStore', () => {
     expect(state.undoStack).toHaveLength(0);
   });
 
-  it('markArticlesBulk restores each article to its own prior status on undo (M2)', () => {
+  it('markArticlesBulk restores each article to its own prior status on undo', () => {
     useArticleStore.getState().setArticles(articleList, 'test.ris');
     useArticleStore.getState().markArticle('art-1', 'exclude', articleList);
     useArticleStore.getState().markArticle('art-2', 'maybe', articleList);
@@ -233,7 +233,7 @@ describe('useArticleStore', () => {
     expect(state.marks['art-3']).toBeNull();
   });
 
-  it('markArticlesBulk skips articles already at the target status, no-ops if none change (M2)', () => {
+  it('markArticlesBulk skips articles already at the target status, no-ops if none change', () => {
     useArticleStore.getState().setArticles(articleList, 'test.ris');
     useArticleStore.getState().markArticle('art-1', 'include', articleList);
 
@@ -253,7 +253,7 @@ describe('useArticleStore', () => {
     expect(state.undoStack).toHaveLength(stackLengthBefore);
   });
 
-  it('selectMarkedCount counts only non-null marks (M1c)', () => {
+  it('selectMarkedCount counts only non-null marks', () => {
     useArticleStore.getState().setArticles(articleList, 'test.ris');
     expect(selectMarkedCount(useArticleStore.getState())).toBe(0);
 
@@ -263,5 +263,18 @@ describe('useArticleStore', () => {
 
     useArticleStore.getState().markArticle('art-1', null, articleList);
     expect(selectMarkedCount(useArticleStore.getState())).toBe(1);
+  });
+
+  it('resets filters when a new file is imported', () => {
+    useArticleStore.getState().setArticles(articleList, 'first.ris');
+    useArticleStore.getState().setFilter('query', 'relapse');
+    useArticleStore.getState().setFilter('yearFrom', 2020);
+
+    useArticleStore.getState().setArticles(articleList, 'second.ris');
+
+    const state = useArticleStore.getState();
+    expect(state.filters.query).toBe('');
+    expect(state.filters.yearFrom).toBeNull();
+    expect(state.sourceFileName).toBe('second.ris');
   });
 });
