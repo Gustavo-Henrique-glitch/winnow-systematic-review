@@ -6,7 +6,7 @@ Desktop app to screen and triage scientific articles. Import a reference library
 
 ## Download
 
-Go to the [latest release](https://github.com/Gustavo-Henrique-glitch/Filtrador-de-Artigos/releases/latest) and download the file for your system:
+Go to the [latest release](https://github.com/Gustavo-Henrique-glitch/winnow-systematic-review/releases/latest) and download the file for your system:
 
 - **Windows**: `Winnow-<version>-windows-portable.exe`. Double-click to run; no installation is needed.
 - **Linux**: `Winnow-<version>-linux-x86_64.AppImage`. Make it executable and run it:
